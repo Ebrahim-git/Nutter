@@ -1,0 +1,2 @@
+# Python compiler
+nuitka[onefile]
