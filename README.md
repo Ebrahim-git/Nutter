@@ -29,7 +29,11 @@ before running meson, run:
 * ` pyGobject (build, runtime???) `
 * whatever the hell debian/derivatives do with gir1-2.* packages. (build)
 
+# License
+Nutter is licensed under the GNU General Public V2 license. check the LICENSE file for more details.
+
 #  Notes
 * the icon for nutter is taken from [Elysia](https://github.com/elch01/elysia-icons) as a temporary placeholder.
 * I made 90% of this shit in mousepad so except some janky stuff.
 * this README is incomplete aswell.
+* expect development to be relatively slow. 
