@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 # Nutter - A Lightweight web browser based on WebKit2GTK
 # Copyright (C) 2026 Ebrahim-git
 # https://github.com/Ebrahim-git
