@@ -107,9 +107,6 @@ class Nutter(Gtk.Window):
 
 		nut.menubar = Gtk.MenuBar()
 		
-		if nut.PrivateMode:
-			nut.menubar.get_style_context().add_class("private-mode")
-		
 		file_menu = Gtk.Menu()
 		file_item = Gtk.MenuItem(label="File")
 		file_item.set_submenu(file_menu)
