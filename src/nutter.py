@@ -37,20 +37,21 @@ from browser_data import BrowserData
 from NutterAboutDialog import NutAbout
 
 gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
 gi.require_version("WebKit2", "4.1")
-from gi.repository import Gtk, WebKit2, Pango, Gio
+from gi.repository import Gtk, WebKit2, Pango, Gio, Gdk
 from pathlib import Path
 from urllib.parse import quote_plus, urlsplit
 
 
 class Nutter(Gtk.Window):
-	def __init__(nut, argurl=None):
-		super().__init__(title="Nutter Browser - v0.1")
-		
+	def __init__(nut, argurl=None, private=None):
+		super().__init__(title="Nutter Browser - Private Window" if private else "Nutter Browser")
 		nut.set_icon_name("nutter-browser")
 		nut.set_size_request(800, 600)
 		nut.set_default_size(1000, 650)
 
+		nut.PrivateMode = private
 
 		# toolbar
 		
@@ -106,6 +107,9 @@ class Nutter(Gtk.Window):
 
 		nut.menubar = Gtk.MenuBar()
 		
+		if nut.PrivateMode:
+			nut.menubar.get_style_context().add_class("private-mode")
+		
 		file_menu = Gtk.Menu()
 		file_item = Gtk.MenuItem(label="File")
 		file_item.set_submenu(file_menu)
@@ -113,17 +117,18 @@ class Nutter(Gtk.Window):
 		newtab = Gtk.MenuItem(label="New Tab")
 		closetab = Gtk.MenuItem(label="Close Tab")
 		quitapp = Gtk.MenuItem(label="Quit")
-		
+		NewPrivWin = Gtk.MenuItem(label="New Private Window")
 		
 		file_menu.append(newtab)
 		file_menu.append(closetab)
 		file_menu.append(Gtk.SeparatorMenuItem())
+		file_menu.append(NewPrivWin)
 		file_menu.append(quitapp)
 		
-		 
 		newtab.connect("activate", lambda item: nut.new_tab())
 		quitapp.connect("activate", lambda item: nut.destroy())
 		closetab.connect("activate", lambda item: nut.close_tab(None, nut.webview))
+		NewPrivWin.connect("activate", lambda item: nut.get_application().create_window(private=True))
 		
 		edit_menu = Gtk.Menu()
 		edit_item = Gtk.MenuItem(label="Edit")
@@ -147,6 +152,7 @@ class Nutter(Gtk.Window):
 		
 		history_menu = Gtk.Menu()
 		history_item = Gtk.MenuItem(label="History")
+		history_item.set_sensitive(not nut.PrivateMode)
 		history_item.set_submenu(history_menu)
 		
 		history_menu.connect("show", nut.refresh_history_menu)
@@ -172,41 +178,46 @@ class Nutter(Gtk.Window):
 
 
 		# USER DATA SAVING/MANAGEMENT???
+		if nut.PrivateMode:
+			nut.context = WebKit2.WebContext.new_ephemeral()
+		else:
+			nut.PROFILE = Path.home() / ".NUTTER/profiles/default"
+			nut.DATA = nut.PROFILE / "data"
+			nut.CACHE = nut.PROFILE / "cache"
+			nut.HISTORY = nut.PROFILE / "history.txt"
 
-		nut.PROFILE = Path.home() / ".NUTTER/profiles/default"
-		nut.DATA = nut.PROFILE / "data"
-		nut.CACHE = nut.PROFILE / "cache"
-		nut.HISTORY = nut.PROFILE / "history.txt"
+			nut.PROFILE.mkdir(mode=0o700, parents=True, exist_ok=True)
+			nut.PROFILE.chmod(0o700)
 
-		nut.PROFILE.mkdir(mode=0o700, parents=True, exist_ok=True)
-		nut.PROFILE.chmod(0o700)
+			nut.DATA.mkdir(parents=True, exist_ok=True)
+			nut.CACHE.mkdir(parents=True, exist_ok=True)
 
-		nut.DATA.mkdir(parents=True, exist_ok=True)
-		nut.CACHE.mkdir(parents=True, exist_ok=True)
-
-		data_manager = WebKit2.WebsiteDataManager(
+			data_manager = WebKit2.WebsiteDataManager(
 				base_data_directory=str(nut.DATA / "SITE_DAT"),
 				base_cache_directory=str(nut.CACHE)
-)
+			)
 
-		nut.context = WebKit2.WebContext(
-				website_data_manager=data_manager
-)
+			nut.context = WebKit2.WebContext(website_data_manager=data_manager)
+			
+			cookie_manager = data_manager.get_cookie_manager()
+
+			cookie_manager.set_persistent_storage(
+					str(nut.DATA / "cookies.sqlite"),
+					WebKit2.CookiePersistentStorage.SQLITE
+			)
+			
+			nut.data = BrowserData(
+				nut.PROFILE / "browser.db"
+			)
+
+
+
 
 		# ----- DOWNLOAD MANAGER -----
 
 		nut.downloader = NutterDownloader(nut)
 
-		cookie_manager = data_manager.get_cookie_manager()
 
-		cookie_manager.set_persistent_storage(
-				str(nut.DATA / "cookies.sqlite"),
-				WebKit2.CookiePersistentStorage.SQLITE
-)
-
-		nut.data = BrowserData(
-				nut.PROFILE / "browser.db"
-)
 
 		nut.downloader.connect(nut.context)
 		
@@ -400,9 +411,9 @@ class Nutter(Gtk.Window):
 		if event == WebKit2.LoadEvent.FINISHED:
 			url = webview.get_uri()
 		
-
 			if url and url.startswith(("https://", "http://")):
-				nut.add_history(url)
+				if not nut.PrivateMode:
+					nut.add_history(url)
 				
 	def clear_history(nut, item):
 		with open(nut.HISTORY, "w", encoding="utf-8") as file:
@@ -455,10 +466,19 @@ class NutterApp(Gtk.Application):
 		return 0
 
 	def do_shutdown(app):
-		if app.window is not None:
-			app.window.data.close()
+		for window in app.get_windows():
+			if hasattr(window, "data"):
+				window.data.close()
 
 		Gio.Application.do_shutdown(app)
+		
+		
+	def create_window(app, private=False):
+		window = Nutter(private=private)
+		app.add_window(window)
+		window.show_all()
+		window.present()
+		return window
 
 
 if __name__ == "__main__":
