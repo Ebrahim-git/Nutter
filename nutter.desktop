@@ -1,12 +1,12 @@
 [Desktop Entry]
-Version=0.1
+Version=1.0
 Type=Application
 
 Name=Nutter Web Browser
 GenericName=Web Browser
 Comment=Bust the Web!
 
-Exec=nutter %U
+Exec=nutter %u
 Icon=nutter-browser
 
 Terminal=false
