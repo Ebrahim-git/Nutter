@@ -1,6 +1,9 @@
 # python3
 __pycache__/
 
+# venv
+venv-build/
+
 # temporary files
 *.tmp
 *.bak
