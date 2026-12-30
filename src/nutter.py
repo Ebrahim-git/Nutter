@@ -352,4 +352,7 @@ if __name__ == "__main__":
 	win = Nutter(args.argurl)
 	win.connect("destroy", Gtk.main_quit)
 	win.show_all()
-	Gtk.main()
+	try:
+		Gtk.main()
+	finally:
+		win.data.close()
