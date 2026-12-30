@@ -177,12 +177,6 @@ class Nutter(Gtk.Window):
 
 		nut.downloader = NutterDownloader(nut)
 
-		nut.context.connect(
-				"download-started",
-				nut.downloader.handle_download
-)
-
-
 		cookie_manager = data_manager.get_cookie_manager()
 
 		cookie_manager.set_persistent_storage(
