@@ -29,6 +29,7 @@ print("Welcome to Nutter!")
 def parse_arguments():
 	parser = argparse.ArgumentParser()
 	parser.add_argument("argurl", help="Opens a URL at startup", nargs="?")
+	parser.add_argument("--private-window", "-P", action="store_true", help="Open a private window")
 	return parser.parse_args()
 	
 
@@ -100,12 +101,16 @@ class Nutter(Gtk.Window):
 		nut.refresh.set_image(Gtk.Image.new_from_icon_name("view-refresh", Gtk.IconSize.BUTTON))
 		nut.refresh.connect("clicked", nut.site_reload)
 		
-		nut.newtab = Gtk.Button(label="+")
+		nut.newtab = Gtk.Button()
+		nut.newtab.set_image(Gtk.Image.new_from_icon_name("list-add", Gtk.IconSize.BUTTON))
 		nut.newtab.set_tooltip_text("Open A New Tab")
 		nut.newtab.connect("clicked", nut.new_tab)
 		
 
-	# menubar(?)
+	# menubar(?) & Keybinds
+	
+		accel_group = Gtk.AccelGroup()
+		nut.add_accel_group(accel_group)
 
 		nut.menubar = Gtk.MenuBar()
 		
@@ -117,17 +122,62 @@ class Nutter(Gtk.Window):
 		closetab = Gtk.MenuItem(label="Close Tab")
 		quitapp = Gtk.MenuItem(label="Quit")
 		NewPrivWin = Gtk.MenuItem(label="New Private Window")
+		NewWin = Gtk.MenuItem(label="New Window")
 		
 		file_menu.append(newtab)
 		file_menu.append(closetab)
 		file_menu.append(Gtk.SeparatorMenuItem())
+		file_menu.append(NewWin)
 		file_menu.append(NewPrivWin)
+		file_menu.append(Gtk.SeparatorMenuItem())
 		file_menu.append(quitapp)
 		
 		newtab.connect("activate", lambda item: nut.new_tab())
 		quitapp.connect("activate", lambda item: nut.destroy())
 		closetab.connect("activate", lambda item: nut.close_tab(None, nut.webview))
 		NewPrivWin.connect("activate", lambda item: nut.get_application().create_window(private=True))
+		NewWin.connect("activate", lambda item: nut.get_application().create_window(private=False))
+		
+		newtab.add_accelerator(
+			"activate",
+			accel_group,
+			Gdk.KEY_t,
+			Gdk.ModifierType.CONTROL_MASK,
+			Gtk.AccelFlags.VISIBLE
+		)
+		
+		closetab.add_accelerator(
+			"activate",
+			accel_group,
+			Gdk.KEY_w,
+			Gdk.ModifierType.CONTROL_MASK,
+			Gtk.AccelFlags.VISIBLE
+		)
+		
+		NewPrivWin.add_accelerator(
+			"activate",
+			accel_group,
+			Gdk.KEY_p,
+			Gdk.ModifierType.SHIFT_MASK | Gdk.ModifierType.CONTROL_MASK,
+			Gtk.AccelFlags.VISIBLE
+		)
+		
+		NewWin.add_accelerator(
+			"activate",
+			accel_group,
+			Gdk.KEY_n,
+			Gdk.ModifierType.CONTROL_MASK,
+			Gtk.AccelFlags.VISIBLE
+		)
+		
+		quitapp.add_accelerator(
+			"activate",
+			accel_group,
+			Gdk.KEY_q,
+			Gdk.ModifierType.CONTROL_MASK,
+			Gtk.AccelFlags.VISIBLE
+		)
+		
 		
 		edit_menu = Gtk.Menu()
 		edit_item = Gtk.MenuItem(label="Edit")
@@ -253,9 +303,11 @@ class Nutter(Gtk.Window):
 		
 		tabbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
 		title = Gtk.Label(label="New tab")
-		title.set_width_chars(20)
+		title.set_width_chars(23)
 		title.set_ellipsize(Pango.EllipsizeMode.END)
-		close = Gtk.Button(label="×")
+		close = Gtk.Button()
+		close.set_image(Gtk.Image.new_from_icon_name("application-exit", Gtk.IconSize.BUTTON))
+		close.set_tooltip_text("Close Tab")
 		close.set_relief(Gtk.ReliefStyle.NONE)
 		close.set_focus_on_click(False)
 		close.connect("clicked", nut.close_tab, webview)
@@ -332,7 +384,7 @@ class Nutter(Gtk.Window):
 		if is_address:
 			return "https://" + search
 		
-		return "https://noai.duckduckgo.com/?q=" + quote_plus(search)
+		return "https://duckduckgo.com/?q=" + quote_plus(search)
 
 	def navigate(nut, entry):
 		uri = nut.resolve_address(entry)
@@ -464,14 +516,26 @@ class NutterApp(Gtk.Application):
 
 		return 0
 
-	def do_shutdown(app):
-		for window in app.get_windows():
-			if hasattr(window, "data"):
-				window.data.close()
+	def do_command_line(app, command_line):
+		args = command_line.get_arguments()
 
-		Gio.Application.do_shutdown(app)
-		
-		
+		parser = argparse.ArgumentParser()
+		parser.add_argument("argurl", nargs="?")
+		parser.add_argument("-P", "--private-window", action="store_true")
+
+		parsed = parser.parse_args(args[1:])
+
+		if parsed.private_window:
+			window = app.create_window(private=True)
+		else:
+			app.do_activate()
+			window = app.window
+
+		if parsed.argurl:
+			window.current_view().load_uri(parsed.argurl)
+
+		return 0
+
 	def create_window(app, private=False):
 		window = Nutter(private=private)
 		app.add_window(window)
