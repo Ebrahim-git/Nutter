@@ -158,6 +158,9 @@ class Nutter(Gtk.Window):
 		nut.DATA = nut.PROFILE / "data"
 		nut.CACHE = nut.PROFILE / "cache"
 
+		nut.PROFILE.mkdir(mode=0o700, parents=True, exist_ok=True)
+		nut.PROFILE.chmod(0o700)
+
 		nut.DATA.mkdir(parents=True, exist_ok=True)
 		nut.CACHE.mkdir(parents=True, exist_ok=True)
 
