@@ -384,7 +384,7 @@ class Nutter(Gtk.Window):
 		if is_address:
 			return "https://" + search
 		
-		return "https://duckduckgo.com/?q=" + quote_plus(search)
+		return "https://noai.duckduckgo.com/?q=" + quote_plus(search)
 
 	def navigate(nut, entry):
 		uri = nut.resolve_address(entry)
