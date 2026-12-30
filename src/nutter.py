@@ -101,7 +101,7 @@ class Nutter(Gtk.Window):
 		nut.newtab.connect("clicked", nut.new_tab)
 		
 
-		# menubar(?)
+	# menubar(?)
 
 		nut.menubar = Gtk.MenuBar()
 		
@@ -116,6 +116,7 @@ class Nutter(Gtk.Window):
 		
 		file_menu.append(newtab)
 		file_menu.append(closetab)
+		file_menu.append(Gtk.SeparatorMenuItem())
 		file_menu.append(quitapp)
 		
 		 
@@ -127,11 +128,28 @@ class Nutter(Gtk.Window):
 		edit_item = Gtk.MenuItem(label="Edit")
 		edit_item.set_submenu(edit_menu)
 		
+		Cut = Gtk.MenuItem(label="Cut")
+		Copy = Gtk.MenuItem(label="Copy")
+		Paste = Gtk.MenuItem(label="Paste")
 		Reload = Gtk.MenuItem(label="Reload Page")
 		
+		edit_menu.append(Cut)
+		edit_menu.append(Copy)
+		edit_menu.append(Paste)
+		edit_menu.append(Gtk.SeparatorMenuItem())
 		edit_menu.append(Reload)
 		
+		Cut.connect("activate", lambda item: nut.webview.execute_editing_command("Cut"))
+		Paste.connect("activate", lambda item: nut.webview.execute_editing_command("Paste"))
+		Copy.connect("activate", lambda item: nut.webview.execute_editing_command("Copy"))
 		Reload.connect("activate", lambda item: nut.webview.reload())
+		
+		history_menu = Gtk.Menu()
+		history_item = Gtk.MenuItem(label="History")
+		history_item.set_submenu(history_menu)
+		
+		history_menu.connect("show", nut.refresh_history_menu)
+		nut.history_menu = history_menu
 		
 		help_menu = Gtk.Menu()
 		help_item = Gtk.MenuItem(label="Help")
@@ -147,7 +165,7 @@ class Nutter(Gtk.Window):
 		)
 		
 		
-		for item in (file_item, edit_item, help_item):
+		for item in (file_item, edit_item, help_item, history_item):
 			nut.menubar.append(item)
 		
 
@@ -157,6 +175,7 @@ class Nutter(Gtk.Window):
 		nut.PROFILE = Path.home() / ".NUTTER/profiles/default"
 		nut.DATA = nut.PROFILE / "data"
 		nut.CACHE = nut.PROFILE / "cache"
+		nut.HISTORY = nut.PROFILE / "history.txt"
 
 		nut.PROFILE.mkdir(mode=0o700, parents=True, exist_ok=True)
 		nut.PROFILE.chmod(0o700)
@@ -308,6 +327,65 @@ class Nutter(Gtk.Window):
 		uri = nut.resolve_address(entry)
 		if uri:
 				nut.webview.load_uri(uri)
+				
+	def load_history(nut, item, domain):
+		nut.current_view().load_uri("https://" + domain)
+				
+				
+				
+	def add_history(nut, url):
+		domain = urlsplit(url).hostname
+
+		if not domain:
+			return
+
+		domain = domain.lower()
+
+		if domain.startswith("www."):
+			domain = domain[4:]
+
+		try:
+			with open(nut.HISTORY, "r", encoding="utf-8") as file:
+				history = file.read().splitlines()
+		except FileNotFoundError:
+			history = []
+
+		history = [domain] + [
+			item for item in history if item != domain
+		]
+
+		with open(nut.HISTORY, "w", encoding="utf-8") as file:
+			file.write("\n".join(history[:13]))
+
+
+	def refresh_history_menu(nut, menu):
+		for item in menu.get_children():
+			menu.remove(item)
+			item.destroy()
+
+		try:
+			with open(nut.HISTORY, "r", encoding="utf-8") as file:
+				history = file.read().splitlines()
+		except FileNotFoundError:
+			history = []
+
+		if not history:
+			empty = Gtk.MenuItem(label="No history")
+			empty.set_sensitive(False)
+			menu.append(empty)
+		else:
+			for domain in history[:13]:
+				item = Gtk.MenuItem(label=domain)
+				item.connect("activate", nut.load_history, domain)
+				menu.append(item)
+				
+		menu.append(Gtk.SeparatorMenuItem())
+		
+		clear = Gtk.MenuItem(label="Clear History")
+		clear.connect("activate", nut.clear_history)
+		menu.append(clear)
+		
+		menu.show_all()
 		
 	def update_address(nut, webview, param):
 		if webview == nut.current_view():
@@ -320,10 +398,16 @@ class Nutter(Gtk.Window):
 	def on_load_changed(nut, webview, event):
 		if event == WebKit2.LoadEvent.FINISHED:
 			url = webview.get_uri()
-			title = webview.get_title()
+		
 
 			if url and url.startswith(("https://", "http://")):
-				nut.data.add_history(url, title)
+				nut.add_history(url)
+				
+	def clear_history(nut, item):
+		with open(nut.HISTORY, "w", encoding="utf-8") as file:
+			file.write("")
+
+		nut.refresh_history_menu(nut.history_menu)
 			
 	def on_decide_policy(nut, webview, decision, decision_type):
 		if decision_type == WebKit2.PolicyDecisionType.RESPONSE:
