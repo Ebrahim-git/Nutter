@@ -29,7 +29,7 @@ class NutAbout:
 			self.dialog.set_modal(True)
 			
 			self.dialog.set_program_name("Nutter Web Browser")
-			self.dialog.set_version("0.1")
+			self.dialog.set_version("0.2")
 			self.dialog.set_comments(random.choice(["A Lightweight Web Browser Based on the WebKit Engine.", "I have no idea why i picked the name Nutter.", "Bust The Web!"]))
 			self.dialog.set_website("https://github.com/Ebrahim-git/Nutter")
 			self.dialog.set_website_label("Source Code & More")
