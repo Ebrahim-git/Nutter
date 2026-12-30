@@ -24,6 +24,7 @@ import sys
 import os
 import sqlite3
 import argparse
+import webbrowser
 
 print("Welcome to Nutter!")
 def parse_arguments():
@@ -288,11 +289,11 @@ class Nutter(Gtk.Window):
 
 
 		nut.add(mainbar)
-		nut.new_tab(uri=argurl or "https://start.duckduckgo.com")
+		nut.new_tab(uri=argurl or "https://noai.duckduckgo.com")
 		
 # this defines some search stuff
 
-	def new_tab(nut, button=None, uri="https://start.duckduckgo.com"):
+	def new_tab(nut, button=None, uri="https://noai.duckduckgo.com"):
 		webview = WebKit2.WebView(web_context=nut.context)
 		webview.connect("notify::estimated-load-progress", nut.update_prog)
 		webview.connect("notify::is-loading", nut.loaded_site)
@@ -365,7 +366,7 @@ class Nutter(Gtk.Window):
 			
 		if search.startswith(("about:", "file:", "data:")):
 			return search
-			
+
 		if any(char.isspace() for char in search):
 			return "https://noai.duckduckgo.com/?q=" + quote_plus(search)
 		
@@ -384,7 +385,7 @@ class Nutter(Gtk.Window):
 		if is_address:
 			return "https://" + search
 		
-		return "https://duckduckgo.com/?q=" + quote_plus(search)
+		return "https://noai.duckduckgo.com/?q=" + quote_plus(search)
 
 	def navigate(nut, entry):
 		uri = nut.resolve_address(entry)
@@ -456,6 +457,10 @@ class Nutter(Gtk.Window):
 			
 			
 			if uri:
+				# handle non-web URIs
+				if ":" in uri and not uri.startswith(("http:", "https:", "file:", "about:", "blob:", "data:")):
+					webbrowser.open(uri)
+
 				nut.sitebar.set_text(uri)
 
 	def on_load_changed(nut, webview, event):
