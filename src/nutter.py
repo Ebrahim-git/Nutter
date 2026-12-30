@@ -308,12 +308,9 @@ class Nutter(Gtk.Window):
 		return "https://noai.duckduckgo.com/?q=" + quote_plus(search)
 
 	def navigate(nut, entry):
-		uri = nut.resolve_address( entry)
-		
-		
+		uri = nut.resolve_address(entry)
 		if uri:
 				nut.webview.load_uri(uri)
-		print(f"[Nutter] Loading: {uri}")
 		
 	def update_address(nut, webview, param):
 		if webview == nut.current_view():
