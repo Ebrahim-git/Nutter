@@ -24,6 +24,7 @@ import sys
 import os
 import sqlite3
 import argparse
+import webbrowser
 
 print("Welcome to Nutter!")
 def parse_arguments():
@@ -365,7 +366,7 @@ class Nutter(Gtk.Window):
 			
 		if search.startswith(("about:", "file:", "data:")):
 			return search
-			
+
 		if any(char.isspace() for char in search):
 			return "https://noai.duckduckgo.com/?q=" + quote_plus(search)
 		
@@ -456,6 +457,10 @@ class Nutter(Gtk.Window):
 			
 			
 			if uri:
+				# handle non-web URIs
+				if ":" in uri and not uri.startswith(("http:", "https:", "file:", "about:", "blob:", "data:")):
+					webbrowser.open(uri)
+
 				nut.sitebar.set_text(uri)
 
 	def on_load_changed(nut, webview, event):
