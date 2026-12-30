@@ -37,7 +37,7 @@ class NutterDownloader:
 		self.download_items = {}
 		self.menu = Gtk.Menu()
 		
-		self.empty_menu = Gtk.MenuItem(label="No Downloads...")
+		self.empty_menu = Gtk.MenuItem(label="No Active Downloads...")
 		self.empty_menu.set_sensitive(False)
 		
 		self.menu.append(self.empty_menu)

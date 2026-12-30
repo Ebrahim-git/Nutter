@@ -18,10 +18,12 @@
 import ipaddress
 import re
 import gi
+import sys
 import os
 import sqlite3
 import argparse
 
+print("Welcome to Nutter!")
 def parse_arguments():
 	parser = argparse.ArgumentParser()
 	parser.add_argument("argurl", help="Opens a URL at startup", nargs="?")
@@ -36,13 +38,12 @@ from NutterAboutDialog import NutAbout
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("WebKit2", "4.1")
-from gi.repository import Gtk, WebKit2, Pango
+from gi.repository import Gtk, WebKit2, Pango, Gio
 from pathlib import Path
 from urllib.parse import quote_plus, urlsplit
 
 
 class Nutter(Gtk.Window):
-	print("Welcome to Nutter!")
 	def __init__(nut, argurl=None):
 		super().__init__(title="Nutter Browser - v0.1")
 		
@@ -165,7 +166,7 @@ class Nutter(Gtk.Window):
 		)
 		
 		
-		for item in (file_item, edit_item, help_item, history_item):
+		for item in (file_item, edit_item, history_item, help_item):
 			nut.menubar.append(item)
 		
 
@@ -417,23 +418,49 @@ class Nutter(Gtk.Window):
 
 			return False
 
-			
-	# this defines gui stuff
 	
 	def site_reload(nut, refresh):
 		webview = nut.current_view()
 		if webview:
 			webview.reload()
 		print("[Nutter] Refreshing Current Page...")
-	
+		
+		
+# NutterApp CLASS
+class NutterApp(Gtk.Application):
+	def __init__(app):
+		super().__init__(
+			application_id="io.github.ebrahim.NutterBrowser",
+			flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE
+		)
+		app.window = None
+
+	def do_activate(app):
+		if app.window is None:
+			app.window = Nutter()
+			app.add_window(app.window)
+
+		app.window.show_all()
+		app.window.present()
+
+	def do_command_line(app, command_line):
+		args = command_line.get_arguments()
+
+		app.do_activate()
+
+		if len(args) > 1:
+			url = args[1]
+			app.window.current_view().load_uri(url)
+
+		return 0
+
+	def do_shutdown(app):
+		if app.window is not None:
+			app.window.data.close()
+
+		Gio.Application.do_shutdown(app)
+
+
 if __name__ == "__main__":
-	args = parse_arguments()
-		
-		
-	win = Nutter(args.argurl)
-	win.connect("destroy", Gtk.main_quit)
-	win.show_all()
-	try:
-		Gtk.main()
-	finally:
-		win.data.close()
+	app = NutterApp()
+	app.run(sys.argv)
