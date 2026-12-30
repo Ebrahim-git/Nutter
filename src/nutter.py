@@ -191,7 +191,6 @@ class Nutter(Gtk.Window):
 				nut.PROFILE / "browser.db"
 )
 
-		nut.downloader = NutterDownloader(nut)
 		nut.downloader.connect(nut.context)
 		
 		nut.download_button = nut.downloader.create_button()
