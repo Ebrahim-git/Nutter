@@ -1,0 +1,7 @@
+# python3
+__pycache__/
+
+# temporary files
+*.tmp
+*.bak
+
