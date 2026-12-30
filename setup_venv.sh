@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
@@ -14,6 +13,11 @@ fail() {
 }
 
 echo "[Nutter] Checking build dependencies..."
+
+command -v meson >/dev/null 2>&1 ||
+    fail "Meson was not found."
+command -v ninja >/dev/null 2>&1 ||
+    fail "Ninja was not found."
 
 # 1. Check Python itself.
 command -v "$PYTHON" >/dev/null 2>&1 ||
@@ -89,8 +93,8 @@ echo "[Nutter] Installing Python build dependencies..."
     -r "$ROOT_DIR/requirements-build.txt"
 
 # 11. Check installed tools.
-"/usr/bin/meson" --version
-"/usr/bin/ninja" --version
+meson --version
+ninja --version
 "$VENV_PYTHON" -m nuitka --version
 
 # 12. Optional tooling.
@@ -102,6 +106,6 @@ fi
 echo
 echo "[Nutter] Build environment successfully configured."
 echo "[Nutter] Python: $VENV_PYTHON"
-echo "[Nutter] Meson:  /usr/bin/meson"
-echo "[Nutter] Ninja:  /usr/bin/ninja"
+echo "[Nutter] Meson:  $(command -v meson)"
+echo "[Nutter] Ninja:  $(command -v ninja)"
 echo "[Nutter] Nuitka: $VENV_PYTHON -m nuitka"

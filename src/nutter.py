@@ -158,6 +158,9 @@ class Nutter(Gtk.Window):
 		nut.DATA = nut.PROFILE / "data"
 		nut.CACHE = nut.PROFILE / "cache"
 
+		nut.PROFILE.mkdir(mode=0o700, parents=True, exist_ok=True)
+		nut.PROFILE.chmod(0o700)
+
 		nut.DATA.mkdir(parents=True, exist_ok=True)
 		nut.CACHE.mkdir(parents=True, exist_ok=True)
 
@@ -173,12 +176,6 @@ class Nutter(Gtk.Window):
 		# ----- DOWNLOAD MANAGER -----
 
 		nut.downloader = NutterDownloader(nut)
-
-		nut.context.connect(
-				"download-started",
-				nut.downloader.handle_download
-)
-
 
 		cookie_manager = data_manager.get_cookie_manager()
 
@@ -308,12 +305,9 @@ class Nutter(Gtk.Window):
 		return "https://noai.duckduckgo.com/?q=" + quote_plus(search)
 
 	def navigate(nut, entry):
-		uri = nut.resolve_address( entry)
-		
-		
+		uri = nut.resolve_address(entry)
 		if uri:
 				nut.webview.load_uri(uri)
-		print(f"[Nutter] Loading: {uri}")
 		
 	def update_address(nut, webview, param):
 		if webview == nut.current_view():
@@ -355,4 +349,7 @@ if __name__ == "__main__":
 	win = Nutter(args.argurl)
 	win.connect("destroy", Gtk.main_quit)
 	win.show_all()
-	Gtk.main()
+	try:
+		Gtk.main()
+	finally:
+		win.data.close()
