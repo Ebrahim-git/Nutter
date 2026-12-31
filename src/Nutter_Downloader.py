@@ -26,7 +26,7 @@ from gi.repository import WebKit2, Gio, GLib, Gtk
 
 
 class NutterDownloader:
-	def __init__(self, browser):
+	def __init__(self: NutterDownloader, browser) -> None:
 		self.browser = browser
 		self.download_dir = Path.home() / "Downloads"
 		self.download_dir.mkdir(parents=True, exist_ok=True)
@@ -43,7 +43,7 @@ class NutterDownloader:
 		self.menu.append(self.empty_menu)
 		self.menu.show_all()
 
-	def create_button(self):
+	def create_button(self: NutterDownloader) -> Gtk.MenuButton:
 			button = Gtk.MenuButton()
 			
 			IMAGE = Gtk.Image.new_from_icon_name(
@@ -57,7 +57,7 @@ class NutterDownloader:
 
 			return button
 			
-	def add_download_item(self, download, filename):
+	def add_download_item(self: NutterDownloader, download, filename: str) -> None:
 			self.menu.remove(self.empty_menu)
 			
 			
@@ -109,17 +109,17 @@ class NutterDownloader:
 			item.show_all()
 			
 			
-	def cancel_download(self, download):
+	def cancel_download(self: NutterDownloader, download) -> None:
 			if download not in self.download_items:
-					return
+					return None
 
 			print("[Nutter] Cancelling download...")
 
 			download.cancel()
 
-	def update_download_item(self, download):
+	def update_download_item(self: NutterDownloader, download) -> None:
 			if download not in self.download_items:
-					return
+					return None
 					
 			widgets = self.download_items[download]
 			progress = download.get_estimated_progress()
@@ -133,7 +133,7 @@ class NutterDownloader:
 			
 			widgets["progress"].set_fraction(progress)
 			
-	def remove_download_item(self, download):
+	def remove_download_item(self: NutterDownloader, download) -> None:
 			widgets = self.download_items.pop(download, None)
 
 			if widgets:
@@ -147,13 +147,13 @@ class NutterDownloader:
 					
 			self.empty_menu.show()
 
-	def connect(self, context):
+	def connect(self: NutterDownloader, context) -> None:
 		context.connect(
 			"download-started",
 			self.handle_download
 		)
 
-	def handle_download(self, context, download):
+	def handle_download(self: NutterDownloader, context, download) -> None:
 		request = download.get_request()
 		uri = request.get_uri() if request else ""
 
@@ -184,7 +184,7 @@ class NutterDownloader:
 			self.failed
 		)
 
-	def decide_destination(self, download, suggested_filename):
+	def decide_destination(self: NutterDownloader, download, suggested_filename: str) -> bool:
 		filename = unquote(
 			suggested_filename or ""
 		).strip()
@@ -224,9 +224,9 @@ class NutterDownloader:
 			print(f"[Nutter] Destination error: {error}")
 			return False
 
-	def received_data(self, download, data_length):
+	def received_data(self: NutterDownloader, download, data_length) -> None:
 		if download not in self.download_bytes:
-			return
+			return None
 
 		self.download_bytes[download] += data_length
 		self.update_download_item(download)
@@ -249,7 +249,7 @@ class NutterDownloader:
 				flush=True
 			)
 
-	def finished(self, download):
+	def finished(self: NutterDownloader, download) -> None:
 		filename = self.active_downloads.pop(
 			download, "download"
 		)
@@ -260,7 +260,7 @@ class NutterDownloader:
 		print(f"\n[Nutter] Download completed: {filename}")
 
 
-	def failed(self, download, error):
+	def failed(self: NutterDownloader, download, error) -> None:
 			filename = self.active_downloads.pop(
 					download, "download"
 			)

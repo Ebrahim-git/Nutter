@@ -27,7 +27,7 @@ import argparse
 import webbrowser
 
 print("Welcome to Nutter!")
-def parse_arguments():
+def parse_arguments() -> argparse.ArgumentParser:
 	parser = argparse.ArgumentParser()
 	parser.add_argument("argurl", help="Opens a URL at startup", nargs="?")
 	parser.add_argument("--private-window", "-P", action="store_true", help="Open a private window")
@@ -49,7 +49,7 @@ from urllib.parse import quote_plus, urlsplit
 
 
 class Nutter(Gtk.Window):
-	def __init__(nut, argurl=None, private=None):
+	def __init__(nut: Nutter, argurl=None, private=None) -> None:
 		super().__init__(title="Nutter Browser - Private Window" if private else "Nutter Browser")
 		nut.set_icon_name("nutter-browser")
 		nut.set_size_request(800, 600)
@@ -293,7 +293,7 @@ class Nutter(Gtk.Window):
 		
 # this defines some search stuff
 
-	def new_tab(nut, button=None, uri="https://noai.duckduckgo.com"):
+	def new_tab(nut: Nutter, button=None, uri: str = "https://noai.duckduckgo.com") -> None:
 		webview = WebKit2.WebView(web_context=nut.context)
 		webview.connect("notify::estimated-load-progress", nut.update_prog)
 		webview.connect("notify::is-loading", nut.loaded_site)
@@ -322,44 +322,44 @@ class Nutter(Gtk.Window):
 		webview.show()
 		webview.load_uri(uri)
 	
-	def close_tab(nut, button, webview):
+	def close_tab(nut: Nutter, button, webview) -> None:
 		page = nut.notebook.page_num(webview)
 		if page != -1:
 			nut.notebook.remove_page(page)
 		if nut.notebook.get_n_pages() == 0:
 			nut.destroy()
 	
-	def current_view(nut):
+	def current_view(nut: Nutter) -> None:
 		page = nut.notebook.get_current_page()
 		if page < 0:
 			return None
 		return nut.notebook.get_nth_page(page)
 	
-	def switch_tab(nut, notebook, page, page_num):
+	def switch_tab(nut: Nutter, notebook, page, page_num) -> None:
 		nut.webview = page
 		uri = page.get_uri()
 		nut.sitebar.set_text(uri or "")
 		nut.progbar.set_fraction(page.get_estimated_load_progress())
 		nut.progbar.set_visible(page.is_loading())
 	
-	def update_tab_title(nut, webview, param):
+	def update_tab_title(nut: Nutter, webview, param) -> None:
 		tabbar = nut.notebook.get_tab_label(webview)
 		if tabbar:
 			title = tabbar.get_children()[0]
 			title.set_text(webview.get_title() or "New tab")
 	
-	def update_prog(nut, webview, param):
+	def update_prog(nut: Nutter, webview, param) -> None:
 		if webview == nut.current_view():
 			nut.progbar.set_fraction(webview.get_estimated_load_progress())
 	
-	def loaded_site(nut, webview, param):
+	def loaded_site(nut: Nutter, webview, param) -> None:
 		if webview == nut.current_view():
 			nut.progbar.set_visible(webview.is_loading())
 
-	def resolve_address(nut, entry):
+	def resolve_address(nut: Nutter, entry) -> str|None:
 		search = entry.get_text().strip()
 		if not search:
-			return
+			return None
 			
 		if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", search):
 			return search
@@ -387,17 +387,17 @@ class Nutter(Gtk.Window):
 		
 		return "https://noai.duckduckgo.com/?q=" + quote_plus(search)
 
-	def navigate(nut, entry):
+	def navigate(nut: Nutter, entry) -> None:
 		uri = nut.resolve_address(entry)
 		if uri:
 				nut.webview.load_uri(uri)
 				
-	def load_history(nut, item, domain):
+	def load_history(nut: Nutter, item, domain) -> None:
 		nut.current_view().load_uri("https://" + domain)
 				
 				
 				
-	def add_history(nut, url):
+	def add_history(nut: Nutter, url) -> None:
 		domain = urlsplit(url).hostname
 
 		if not domain:
@@ -422,7 +422,7 @@ class Nutter(Gtk.Window):
 			file.write("\n".join(history[:13]))
 
 
-	def refresh_history_menu(nut, menu):
+	def refresh_history_menu(nut: Nutter, menu) -> None:
 		for item in menu.get_children():
 			menu.remove(item)
 			item.destroy()
@@ -451,7 +451,7 @@ class Nutter(Gtk.Window):
 		
 		menu.show_all()
 		
-	def update_address(nut, webview, param):
+	def update_address(nut: Nutter, webview, param) -> None:
 		if webview == nut.current_view():
 			uri = webview.get_uri()
 			
@@ -463,7 +463,7 @@ class Nutter(Gtk.Window):
 
 				nut.sitebar.set_text(uri)
 
-	def on_load_changed(nut, webview, event):
+	def on_load_changed(nut: Nutter,webview, event) -> None:
 		if event == WebKit2.LoadEvent.FINISHED:
 			url = webview.get_uri()
 		
@@ -471,13 +471,13 @@ class Nutter(Gtk.Window):
 				if not nut.PrivateMode:
 					nut.add_history(url)
 				
-	def clear_history(nut, item):
+	def clear_history(nut: Nutter,item) -> None:
 		with open(nut.HISTORY, "w", encoding="utf-8") as file:
 			file.write("")
 
 		nut.refresh_history_menu(nut.history_menu)
 			
-	def on_decide_policy(nut, webview, decision, decision_type):
+	def on_decide_policy(nut: Nutter,webview, decision, decision_type) -> bool:
 		if decision_type == WebKit2.PolicyDecisionType.RESPONSE:
 			if not decision.is_mime_type_supported():
 					decision.download()
@@ -486,7 +486,7 @@ class Nutter(Gtk.Window):
 			return False
 
 	
-	def site_reload(nut, refresh):
+	def site_reload(nut: Nutter,refresh) -> None:
 		webview = nut.current_view()
 		if webview:
 			webview.reload()
@@ -495,14 +495,14 @@ class Nutter(Gtk.Window):
 		
 # NutterApp CLASS
 class NutterApp(Gtk.Application):
-	def __init__(app):
+	def __init__(app: NutterApp) -> None:
 		super().__init__(
 			application_id="io.github.ebrahim.NutterBrowser",
 			flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE
 		)
 		app.window = None
 
-	def do_activate(app):
+	def do_activate(app: NutterApp) -> None:
 		if app.window is None:
 			app.window = Nutter()
 			app.add_window(app.window)
@@ -510,7 +510,7 @@ class NutterApp(Gtk.Application):
 		app.window.show_all()
 		app.window.present()
 
-	def do_command_line(app, command_line):
+	def do_command_line(app: NutterApp, command_line) -> int:
 		args = command_line.get_arguments()
 
 		app.do_activate()
@@ -521,7 +521,7 @@ class NutterApp(Gtk.Application):
 
 		return 0
 
-	def do_command_line(app, command_line):
+	def do_command_line(app: NutterApp, command_line) -> int:
 		args = command_line.get_arguments()
 
 		parser = argparse.ArgumentParser()
@@ -541,7 +541,7 @@ class NutterApp(Gtk.Application):
 
 		return 0
 
-	def create_window(app, private=False):
+	def create_window(app: NutterApp, private: bool = False) -> Nutter:
 		window = Nutter(private=private)
 		app.add_window(window)
 		window.show_all()
