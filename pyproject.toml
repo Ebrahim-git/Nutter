@@ -1,0 +1,37 @@
+[project]
+name = "nutter"
+version = "0.1"
+requires-python = ">=3.13"
+dependencies = ["pygobject"]
+
+[dependency-groups]
+dev = [
+  "nuitka[onefile]",
+  "ruff",
+  "meson>=1.3.0",
+  "ninja",
+  "patchelf",
+  "poethepoet",
+]
+
+[tool.uv]
+python-preference = "only-system"
+
+[tool.ruff]
+line-length = 60
+indent-width = 2
+
+[tool.ruff.format]
+indent-style = "space"
+
+# these are tasks to run instead of scatered scripts
+# to run them use the command:
+# uv run poe <task>
+[tool.poe.tasks]
+format = "ruff format src"
+format-check = "ruff format --check src"
+doctor = '''python -c "import gi; gi.require_version('Gtk', '3.0'); gi.require_version('WebKit2', '4.1'); from gi.repository import Gtk, WebKit2; print('Ok!')"'''
+install = "meson install -C build"
+
+[tool.poe.tasks.build]
+sequence = [{ cmd = "meson setup build" }, { cmd = "meson compile -C build" }]
