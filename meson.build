@@ -9,7 +9,7 @@ fs = import('fs')
 # Locate the project's build-only Python environment.
 venv_python_path = join_paths(
     meson.project_source_root(),
-    'venv-build',
+    '.venv',
     'bin',
     'python'
 )
