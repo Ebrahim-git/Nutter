@@ -18,26 +18,38 @@
 
 import gi
 import random
+
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
+
 class NutAbout:
-		def __init__(self, parent: Gtk.Window) -> None:
-			self.dialog = Gtk.AboutDialog()
-			
-			self.dialog.set_transient_for(parent)
-			self.dialog.set_modal(True)
-			
-			self.dialog.set_program_name("Nutter Web Browser")
-			self.dialog.set_version("0.2")
-			self.dialog.set_comments(random.choice(["A Lightweight Web Browser Based on the WebKit Engine.", "I have no idea why i picked the name Nutter.", "Bust The Web!"]))
-			self.dialog.set_website("https://github.com/Ebrahim-git/Nutter")
-			self.dialog.set_website_label("Source Code & More")
-			
-			self.dialog.set_license_type(Gtk.License.GPL_2_0)
-			
-			self.dialog.set_logo_icon_name("nutter-browser")
-			
-		def show(self) -> None:
-				self.dialog.run()
-				self.dialog.destroy()
+  def __init__(self, parent: Gtk.Window) -> None:
+    self.dialog = Gtk.AboutDialog()
+
+    self.dialog.set_transient_for(parent)
+    self.dialog.set_modal(True)
+
+    self.dialog.set_program_name("Nutter Web Browser")
+    self.dialog.set_version("0.2")
+    self.dialog.set_comments(
+      random.choice(
+        [
+          "A Lightweight Web Browser Based on the WebKit Engine.",
+          "I have no idea why i picked the name Nutter.",
+          "Bust The Web!",
+        ]
+      )
+    )
+    self.dialog.set_website(
+      "https://github.com/Ebrahim-git/Nutter"
+    )
+    self.dialog.set_website_label("Source Code & More")
+
+    self.dialog.set_license_type(Gtk.License.GPL_2_0)
+
+    self.dialog.set_logo_icon_name("nutter-browser")
+
+  def show(self) -> None:
+    self.dialog.run()
+    self.dialog.destroy()
