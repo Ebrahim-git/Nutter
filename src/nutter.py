@@ -548,7 +548,9 @@ class NutterApp(Gtk.Application):
 		window.present()
 		return window
 
-
-if __name__ == "__main__":
+def main() -> None:
 	app = NutterApp()
 	app.run(sys.argv)
+
+if __name__ == "__main__":
+    main()
