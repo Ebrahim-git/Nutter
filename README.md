@@ -32,7 +32,7 @@ before running meson, run:
 # python Formatter script (OPTIONAL STEP)
 * my codebase is rather ass so i made this for whoever is wanting to use/read my code, understand it for contribution purposes or fork it. because i refuse to use a formatter myself.
 
-* YOU NEED TO RUN ` ` .//setup_venv.sh ` FIRST!!!!!
+* YOU NEED TO RUN ` .//setup_venv.sh ` FIRST!!!!!
 > after running said script, run ` .//run_formatter.sh ` and it'll format anything in ` src/ ` using ruff.
 
 
