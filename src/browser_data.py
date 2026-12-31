@@ -24,7 +24,7 @@ import time
 
 class BrowserData:
 
-    def __init__(self: BrowserData, database_path: str) -> None:
+    def __init__(self, database_path: str) -> None:
 
         Path(database_path).parent.mkdir(
             parents=True,
@@ -71,7 +71,7 @@ class BrowserData:
 
     # HISTORY
 
-    def add_history(self: BrowserData, url: str, title: str|None = None) -> None:
+    def add_history(self, url: str, title: str|None = None) -> None:
 
         self.db.execute(
             """
@@ -83,7 +83,7 @@ class BrowserData:
 
         self.db.commit()
 
-    def get_history(self: BrowserData, limit: int =100) -> List[any]:
+    def get_history(self, limit: int =100) -> List[any]:
 
         return self.db.execute(
             """
@@ -95,14 +95,14 @@ class BrowserData:
             (limit,)
         ).fetchall()
 
-    def clear_history(self: BrowserData) -> None:
+    def clear_history(self) -> None:
 
         self.db.execute("DELETE FROM history")
         self.db.commit()
 
     # BOOKMARKS
 
-    def add_bookmark(self: BrowserData, url: str, title: str|None = None) -> None:
+    def add_bookmark(self, url: str, title: str|None = None) -> None:
 
         self.db.execute(
             """
@@ -115,13 +115,13 @@ class BrowserData:
 
         self.db.commit()
 
-    def get_bookmarks(self: BrowserData) -> List[any]:
+    def get_bookmarks(self) -> List[any]:
 
         return self.db.execute(
             "SELECT id, url, title, folder FROM bookmarks"
         ).fetchall()
 
-    def remove_bookmark(self: BrowserData, bookmark_id) -> None:
+    def remove_bookmark(self, bookmark_id) -> None:
 
         self.db.execute(
             "DELETE FROM bookmarks WHERE id=?",
@@ -132,7 +132,7 @@ class BrowserData:
 
     # PREFERENCES
 
-    def set_preference(self: BrowserData, key: str, value: str) -> None:
+    def set_preference(self, key: str, value: str) -> None:
 
         self.db.execute(
             """
@@ -145,7 +145,7 @@ class BrowserData:
 
         self.db.commit()
 
-    def get_preference(self: BrowserData, key: str, default: str|None = None) -> str|None:
+    def get_preference(self, key: str, default: str|None = None) -> str|None:
 
         result = self.db.execute(
             "SELECT value FROM preferences WHERE key=?",
@@ -156,5 +156,5 @@ class BrowserData:
 
     # CLEANUP
 
-    def close(self: BrowserData) -> None:
+    def close(self) -> None:
         self.db.close()

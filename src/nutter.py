@@ -49,13 +49,13 @@ from urllib.parse import quote_plus, urlsplit
 
 
 class Nutter(Gtk.Window):
-	def __init__(nut: Nutter, argurl=None, private=None) -> None:
+	def __init__(self, argurl=None, private=None) -> None:
 		super().__init__(title="Nutter Browser - Private Window" if private else "Nutter Browser")
-		nut.set_icon_name("nutter-browser")
-		nut.set_size_request(800, 600)
-		nut.set_default_size(1000, 650)
+		self.set_icon_name("nutter-browser")
+		self.set_size_request(800, 600)
+		self.set_default_size(1000, 650)
 
-		nut.PrivateMode = private
+		self.PrivateMode = private
 
 		# toolbar
 		
@@ -67,53 +67,53 @@ class Nutter(Gtk.Window):
 		
 		# webkit shi idk
 		
-		nut.notebook = Gtk.Notebook()
-		nut.notebook.set_scrollable(True)
-		nut.notebook.connect("switch-page", nut.switch_tab)
-		nut.webview = None
+		self.notebook = Gtk.Notebook()
+		self.notebook.set_scrollable(True)
+		self.notebook.connect("switch-page", self.switch_tab)
+		self.webview = None
 		
 		# other gui stuff
 		
-		nut.backwards = Gtk.Button()
-		nut.backwards.set_tooltip_text("Go Back")
-		nut.backwards.set_image(Gtk.Image.new_from_icon_name("go-previous-symbolic", Gtk.IconSize.BUTTON))
-		nut.backwards.connect("clicked", lambda button: nut.webview.go_back())
+		self.backwards = Gtk.Button()
+		self.backwards.set_tooltip_text("Go Back")
+		self.backwards.set_image(Gtk.Image.new_from_icon_name("go-previous-symbolic", Gtk.IconSize.BUTTON))
+		self.backwards.connect("clicked", lambda button: self.webview.go_back())
 
-		nut.forwards = Gtk.Button()
-		nut.forwards.set_tooltip_text("Go Forward")
+		self.forwards = Gtk.Button()
+		self.forwards.set_tooltip_text("Go Forward")
 		ICON = Gtk.Image.new_from_icon_name("go-next-symbolic", Gtk.IconSize.BUTTON)
-		nut.forwards.connect("clicked", lambda buttom: nut.webview.go_forward())
+		self.forwards.connect("clicked", lambda buttom: self.webview.go_forward())
 
 
-		nut.forwards.set_image(ICON)
-		nut.forwards.set_always_show_image(True)
+		self.forwards.set_image(ICON)
+		self.forwards.set_always_show_image(True)
 
-		nut.progbar = Gtk.ProgressBar()
-		nut.progbar.set_show_text(False)
-		nut.progbar.set_visible(False)
+		self.progbar = Gtk.ProgressBar()
+		self.progbar.set_show_text(False)
+		self.progbar.set_visible(False)
 
-		nut.sitebar = Gtk.Entry()
-		nut.sitebar.set_placeholder_text("Bust The Web..")
-		nut.sitebar.connect("activate", nut.navigate)
+		self.sitebar = Gtk.Entry()
+		self.sitebar.set_placeholder_text("Bust The Web..")
+		self.sitebar.connect("activate", self.navigate)
 		
 		
-		nut.refresh = Gtk.Button()
-		nut.refresh.set_tooltip_text("Reload Page")
-		nut.refresh.set_image(Gtk.Image.new_from_icon_name("view-refresh", Gtk.IconSize.BUTTON))
-		nut.refresh.connect("clicked", nut.site_reload)
+		self.refresh = Gtk.Button()
+		self.refresh.set_tooltip_text("Reload Page")
+		self.refresh.set_image(Gtk.Image.new_from_icon_name("view-refresh", Gtk.IconSize.BUTTON))
+		self.refresh.connect("clicked", self.site_reload)
 		
-		nut.newtab = Gtk.Button()
-		nut.newtab.set_image(Gtk.Image.new_from_icon_name("list-add", Gtk.IconSize.BUTTON))
-		nut.newtab.set_tooltip_text("Open A New Tab")
-		nut.newtab.connect("clicked", nut.new_tab)
+		self.newtab = Gtk.Button()
+		self.newtab.set_image(Gtk.Image.new_from_icon_name("list-add", Gtk.IconSize.BUTTON))
+		self.newtab.set_tooltip_text("Open A New Tab")
+		self.newtab.connect("clicked", self.new_tab)
 		
 
 	# menubar(?) & Keybinds
 	
 		accel_group = Gtk.AccelGroup()
-		nut.add_accel_group(accel_group)
+		self.add_accel_group(accel_group)
 
-		nut.menubar = Gtk.MenuBar()
+		self.menubar = Gtk.MenuBar()
 		
 		file_menu = Gtk.Menu()
 		file_item = Gtk.MenuItem(label="File")
@@ -133,11 +133,11 @@ class Nutter(Gtk.Window):
 		file_menu.append(Gtk.SeparatorMenuItem())
 		file_menu.append(quitapp)
 		
-		newtab.connect("activate", lambda item: nut.new_tab())
-		quitapp.connect("activate", lambda item: nut.destroy())
-		closetab.connect("activate", lambda item: nut.close_tab(None, nut.webview))
-		NewPrivWin.connect("activate", lambda item: nut.get_application().create_window(private=True))
-		NewWin.connect("activate", lambda item: nut.get_application().create_window(private=False))
+		newtab.connect("activate", lambda item: self.new_tab())
+		quitapp.connect("activate", lambda item: self.destroy())
+		closetab.connect("activate", lambda item: self.close_tab(None, self.webview))
+		NewPrivWin.connect("activate", lambda item: self.get_application().create_window(private=True))
+		NewWin.connect("activate", lambda item: self.get_application().create_window(private=False))
 		
 		newtab.add_accelerator(
 			"activate",
@@ -195,18 +195,18 @@ class Nutter(Gtk.Window):
 		edit_menu.append(Gtk.SeparatorMenuItem())
 		edit_menu.append(Reload)
 		
-		Cut.connect("activate", lambda item: nut.webview.execute_editing_command("Cut"))
-		Paste.connect("activate", lambda item: nut.webview.execute_editing_command("Paste"))
-		Copy.connect("activate", lambda item: nut.webview.execute_editing_command("Copy"))
-		Reload.connect("activate", lambda item: nut.webview.reload())
+		Cut.connect("activate", lambda item: self.webview.execute_editing_command("Cut"))
+		Paste.connect("activate", lambda item: self.webview.execute_editing_command("Paste"))
+		Copy.connect("activate", lambda item: self.webview.execute_editing_command("Copy"))
+		Reload.connect("activate", lambda item: self.webview.reload())
 		
 		history_menu = Gtk.Menu()
 		history_item = Gtk.MenuItem(label="History")
-		history_item.set_sensitive(not nut.PrivateMode)
+		history_item.set_sensitive(not self.PrivateMode)
 		history_item.set_submenu(history_menu)
 		
-		history_menu.connect("show", nut.refresh_history_menu)
-		nut.history_menu = history_menu
+		history_menu.connect("show", self.refresh_history_menu)
+		self.history_menu = history_menu
 		
 		help_menu = Gtk.Menu()
 		help_item = Gtk.MenuItem(label="Help")
@@ -218,46 +218,46 @@ class Nutter(Gtk.Window):
 		
 		NutterInfo.connect(
 				"activate",
-				lambda item: NutAbout(nut).show()
+				lambda item: NutAbout(self).show()
 		)
 		
 		
 		for item in (file_item, edit_item, history_item, help_item):
-			nut.menubar.append(item)
+			self.menubar.append(item)
 		
 
 
 		# USER DATA SAVING/MANAGEMENT???
-		if nut.PrivateMode:
-			nut.context = WebKit2.WebContext.new_ephemeral()
+		if self.PrivateMode:
+			self.context = WebKit2.WebContext.new_ephemeral()
 		else:
-			nut.PROFILE = Path.home() / ".NUTTER/profiles/default"
-			nut.DATA = nut.PROFILE / "data"
-			nut.CACHE = nut.PROFILE / "cache"
-			nut.HISTORY = nut.PROFILE / "history.txt"
+			self.PROFILE = Path.home() / ".NUTTER/profiles/default"
+			self.DATA = self.PROFILE / "data"
+			self.CACHE = self.PROFILE / "cache"
+			self.HISTORY = self.PROFILE / "history.txt"
 
-			nut.PROFILE.mkdir(mode=0o700, parents=True, exist_ok=True)
-			nut.PROFILE.chmod(0o700)
+			self.PROFILE.mkdir(mode=0o700, parents=True, exist_ok=True)
+			self.PROFILE.chmod(0o700)
 
-			nut.DATA.mkdir(parents=True, exist_ok=True)
-			nut.CACHE.mkdir(parents=True, exist_ok=True)
+			self.DATA.mkdir(parents=True, exist_ok=True)
+			self.CACHE.mkdir(parents=True, exist_ok=True)
 
 			data_manager = WebKit2.WebsiteDataManager(
-				base_data_directory=str(nut.DATA / "SITE_DAT"),
-				base_cache_directory=str(nut.CACHE)
+				base_data_directory=str(self.DATA / "SITE_DAT"),
+				base_cache_directory=str(self.CACHE)
 			)
 
-			nut.context = WebKit2.WebContext(website_data_manager=data_manager)
+			self.context = WebKit2.WebContext(website_data_manager=data_manager)
 			
 			cookie_manager = data_manager.get_cookie_manager()
 
 			cookie_manager.set_persistent_storage(
-					str(nut.DATA / "cookies.sqlite"),
+					str(self.DATA / "cookies.sqlite"),
 					WebKit2.CookiePersistentStorage.SQLITE
 			)
 			
-			nut.data = BrowserData(
-				nut.PROFILE / "browser.db"
+			self.data = BrowserData(
+				self.PROFILE / "browser.db"
 			)
 
 
@@ -265,42 +265,42 @@ class Nutter(Gtk.Window):
 
 		# ----- DOWNLOAD MANAGER -----
 
-		nut.downloader = NutterDownloader(nut)
+		self.downloader = NutterDownloader(self)
 
 
 
-		nut.downloader.connect(nut.context)
+		self.downloader.connect(self.context)
 		
-		nut.download_button = nut.downloader.create_button()
+		self.download_button = self.downloader.create_button()
 
 		# toolbar & mainbar pack stuff
 
-		toolbar.pack_start(nut.newtab, False, False, 0)
-		toolbar.pack_start(nut.download_button, False, False, 0)
-		toolbar.pack_start(nut.sitebar, True, True, 0)
-		toolbar.pack_start(nut.backwards, False, False, 0)
-		toolbar.pack_start(nut.refresh, False, False, 1)
-		toolbar.pack_start(nut.forwards, False, False, 0)
+		toolbar.pack_start(self.newtab, False, False, 0)
+		toolbar.pack_start(self.download_button, False, False, 0)
+		toolbar.pack_start(self.sitebar, True, True, 0)
+		toolbar.pack_start(self.backwards, False, False, 0)
+		toolbar.pack_start(self.refresh, False, False, 1)
+		toolbar.pack_start(self.forwards, False, False, 0)
 	
-		mainbar.pack_start(nut.menubar, False, False, 0)	
+		mainbar.pack_start(self.menubar, False, False, 0)	
 		mainbar.pack_start(toolbar, False, False, 0)
-		mainbar.pack_start(nut.progbar, False, True, 0)
-		mainbar.pack_start(nut.notebook, True, True, 0)
+		mainbar.pack_start(self.progbar, False, True, 0)
+		mainbar.pack_start(self.notebook, True, True, 0)
 
 
-		nut.add(mainbar)
-		nut.new_tab(uri=argurl or "https://noai.duckduckgo.com")
+		self.add(mainbar)
+		self.new_tab(uri=argurl or "https://noai.duckduckgo.com")
 		
 # this defines some search stuff
 
-	def new_tab(nut: Nutter, button=None, uri: str = "https://noai.duckduckgo.com") -> None:
-		webview = WebKit2.WebView(web_context=nut.context)
-		webview.connect("notify::estimated-load-progress", nut.update_prog)
-		webview.connect("notify::is-loading", nut.loaded_site)
-		webview.connect("notify::uri", nut.update_address)
-		webview.connect("notify::title", nut.update_tab_title)
-		webview.connect("load-changed", nut.on_load_changed)
-		webview.connect("decide-policy", nut.on_decide_policy)
+	def new_tab(self, button=None, uri: str = "https://noai.duckduckgo.com") -> None:
+		webview = WebKit2.WebView(web_context=self.context)
+		webview.connect("notify::estimated-load-progress", self.update_prog)
+		webview.connect("notify::is-loading", self.loaded_site)
+		webview.connect("notify::uri", self.update_address)
+		webview.connect("notify::title", self.update_tab_title)
+		webview.connect("load-changed", self.on_load_changed)
+		webview.connect("decide-policy", self.on_decide_policy)
 		
 		tabbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
 		title = Gtk.Label(label="New tab")
@@ -311,52 +311,52 @@ class Nutter(Gtk.Window):
 		close.set_tooltip_text("Close Tab")
 		close.set_relief(Gtk.ReliefStyle.NONE)
 		close.set_focus_on_click(False)
-		close.connect("clicked", nut.close_tab, webview)
+		close.connect("clicked", self.close_tab, webview)
 		tabbar.pack_start(title, True, True, 0)
 		tabbar.pack_start(close, False, False, 0)
 		tabbar.show_all()
 		
-		page = nut.notebook.append_page(webview, tabbar)
-		nut.notebook.set_tab_reorderable(webview, True)
-		nut.notebook.set_current_page(page)
+		page = self.notebook.append_page(webview, tabbar)
+		self.notebook.set_tab_reorderable(webview, True)
+		self.notebook.set_current_page(page)
 		webview.show()
 		webview.load_uri(uri)
 	
-	def close_tab(nut: Nutter, button, webview) -> None:
-		page = nut.notebook.page_num(webview)
+	def close_tab(self, button, webview) -> None:
+		page = self.notebook.page_num(webview)
 		if page != -1:
-			nut.notebook.remove_page(page)
-		if nut.notebook.get_n_pages() == 0:
-			nut.destroy()
+			self.notebook.remove_page(page)
+		if self.notebook.get_n_pages() == 0:
+			self.destroy()
 	
-	def current_view(nut: Nutter) -> None:
-		page = nut.notebook.get_current_page()
+	def current_view(self) -> None:
+		page = self.notebook.get_current_page()
 		if page < 0:
 			return None
-		return nut.notebook.get_nth_page(page)
+		return self.notebook.get_nth_page(page)
 	
-	def switch_tab(nut: Nutter, notebook, page, page_num) -> None:
-		nut.webview = page
+	def switch_tab(self, notebook, page, page_num) -> None:
+		self.webview = page
 		uri = page.get_uri()
-		nut.sitebar.set_text(uri or "")
-		nut.progbar.set_fraction(page.get_estimated_load_progress())
-		nut.progbar.set_visible(page.is_loading())
+		self.sitebar.set_text(uri or "")
+		self.progbar.set_fraction(page.get_estimated_load_progress())
+		self.progbar.set_visible(page.is_loading())
 	
-	def update_tab_title(nut: Nutter, webview, param) -> None:
-		tabbar = nut.notebook.get_tab_label(webview)
+	def update_tab_title(self, webview, param) -> None:
+		tabbar = self.notebook.get_tab_label(webview)
 		if tabbar:
 			title = tabbar.get_children()[0]
 			title.set_text(webview.get_title() or "New tab")
 	
-	def update_prog(nut: Nutter, webview, param) -> None:
-		if webview == nut.current_view():
-			nut.progbar.set_fraction(webview.get_estimated_load_progress())
+	def update_prog(self, webview, param) -> None:
+		if webview == self.current_view():
+			self.progbar.set_fraction(webview.get_estimated_load_progress())
 	
-	def loaded_site(nut: Nutter, webview, param) -> None:
-		if webview == nut.current_view():
-			nut.progbar.set_visible(webview.is_loading())
+	def loaded_site(self, webview, param) -> None:
+		if webview == self.current_view():
+			self.progbar.set_visible(webview.is_loading())
 
-	def resolve_address(nut: Nutter, entry) -> str|None:
+	def resolve_address(self, entry) -> str|None:
 		search = entry.get_text().strip()
 		if not search:
 			return None
@@ -387,17 +387,17 @@ class Nutter(Gtk.Window):
 		
 		return "https://noai.duckduckgo.com/?q=" + quote_plus(search)
 
-	def navigate(nut: Nutter, entry) -> None:
-		uri = nut.resolve_address(entry)
+	def navigate(self, entry) -> None:
+		uri = self.resolve_address(entry)
 		if uri:
-				nut.webview.load_uri(uri)
+				self.webview.load_uri(uri)
 				
-	def load_history(nut: Nutter, item, domain) -> None:
-		nut.current_view().load_uri("https://" + domain)
+	def load_history(self, item, domain) -> None:
+		self.current_view().load_uri("https://" + domain)
 				
 				
 				
-	def add_history(nut: Nutter, url) -> None:
+	def add_history(self, url) -> None:
 		domain = urlsplit(url).hostname
 
 		if not domain:
@@ -409,7 +409,7 @@ class Nutter(Gtk.Window):
 			domain = domain[4:]
 
 		try:
-			with open(nut.HISTORY, "r", encoding="utf-8") as file:
+			with open(self.HISTORY, "r", encoding="utf-8") as file:
 				history = file.read().splitlines()
 		except FileNotFoundError:
 			history = []
@@ -418,17 +418,17 @@ class Nutter(Gtk.Window):
 			item for item in history if item != domain
 		]
 
-		with open(nut.HISTORY, "w", encoding="utf-8") as file:
+		with open(self.HISTORY, "w", encoding="utf-8") as file:
 			file.write("\n".join(history[:13]))
 
 
-	def refresh_history_menu(nut: Nutter, menu) -> None:
+	def refresh_history_menu(self, menu) -> None:
 		for item in menu.get_children():
 			menu.remove(item)
 			item.destroy()
 
 		try:
-			with open(nut.HISTORY, "r", encoding="utf-8") as file:
+			with open(self.HISTORY, "r", encoding="utf-8") as file:
 				history = file.read().splitlines()
 		except FileNotFoundError:
 			history = []
@@ -440,19 +440,19 @@ class Nutter(Gtk.Window):
 		else:
 			for domain in history[:13]:
 				item = Gtk.MenuItem(label=domain)
-				item.connect("activate", nut.load_history, domain)
+				item.connect("activate", self.load_history, domain)
 				menu.append(item)
 				
 		menu.append(Gtk.SeparatorMenuItem())
 		
 		clear = Gtk.MenuItem(label="Clear History")
-		clear.connect("activate", nut.clear_history)
+		clear.connect("activate", self.clear_history)
 		menu.append(clear)
 		
 		menu.show_all()
 		
-	def update_address(nut: Nutter, webview, param) -> None:
-		if webview == nut.current_view():
+	def update_address(self, webview, param) -> None:
+		if webview == self.current_view():
 			uri = webview.get_uri()
 			
 			
@@ -461,23 +461,23 @@ class Nutter(Gtk.Window):
 				if ":" in uri and not uri.startswith(("http:", "https:", "file:", "about:", "blob:", "data:")):
 					webbrowser.open(uri)
 
-				nut.sitebar.set_text(uri)
+				self.sitebar.set_text(uri)
 
-	def on_load_changed(nut: Nutter,webview, event) -> None:
+	def on_load_changed(self,webview, event) -> None:
 		if event == WebKit2.LoadEvent.FINISHED:
 			url = webview.get_uri()
 		
 			if url and url.startswith(("https://", "http://")):
-				if not nut.PrivateMode:
-					nut.add_history(url)
+				if not self.PrivateMode:
+					self.add_history(url)
 				
-	def clear_history(nut: Nutter,item) -> None:
-		with open(nut.HISTORY, "w", encoding="utf-8") as file:
+	def clear_history(self,item) -> None:
+		with open(self.HISTORY, "w", encoding="utf-8") as file:
 			file.write("")
 
-		nut.refresh_history_menu(nut.history_menu)
+		self.refresh_history_menu(self.history_menu)
 			
-	def on_decide_policy(nut: Nutter,webview, decision, decision_type) -> bool:
+	def on_decide_policy(self,webview, decision, decision_type) -> bool:
 		if decision_type == WebKit2.PolicyDecisionType.RESPONSE:
 			if not decision.is_mime_type_supported():
 					decision.download()
@@ -486,8 +486,8 @@ class Nutter(Gtk.Window):
 			return False
 
 	
-	def site_reload(nut: Nutter,refresh) -> None:
-		webview = nut.current_view()
+	def site_reload(self,refresh) -> None:
+		webview = self.current_view()
 		if webview:
 			webview.reload()
 		print("[Nutter] Refreshing Current Page...")
@@ -495,33 +495,33 @@ class Nutter(Gtk.Window):
 		
 # NutterApp CLASS
 class NutterApp(Gtk.Application):
-	def __init__(app: NutterApp) -> None:
+	def __init__(self) -> None:
 		super().__init__(
 			application_id="io.github.ebrahim.NutterBrowser",
 			flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE
 		)
-		app.window = None
+		self.window = None
 
-	def do_activate(app: NutterApp) -> None:
-		if app.window is None:
-			app.window = Nutter()
-			app.add_window(app.window)
+	def do_activate(self) -> None:
+		if self.window is None:
+			self.window = Nutter()
+			self.add_window(self.window)
 
-		app.window.show_all()
-		app.window.present()
+		self.window.show_all()
+		self.window.present()
 
-	def do_command_line(app: NutterApp, command_line) -> int:
+	def do_command_line(self, command_line) -> int:
 		args = command_line.get_arguments()
 
-		app.do_activate()
+		self.do_activate()
 
 		if len(args) > 1:
 			url = args[1]
-			app.window.current_view().load_uri(url)
+			self.window.current_view().load_uri(url)
 
 		return 0
 
-	def do_command_line(app: NutterApp, command_line) -> int:
+	def do_command_line(self, command_line) -> int:
 		args = command_line.get_arguments()
 
 		parser = argparse.ArgumentParser()
@@ -531,19 +531,19 @@ class NutterApp(Gtk.Application):
 		parsed = parser.parse_args(args[1:])
 
 		if parsed.private_window:
-			window = app.create_window(private=True)
+			window = self.create_window(private=True)
 		else:
-			app.do_activate()
-			window = app.window
+			self.do_activate()
+			window = self.window
 
 		if parsed.argurl:
 			window.current_view().load_uri(parsed.argurl)
 
 		return 0
 
-	def create_window(app: NutterApp, private: bool = False) -> Nutter:
+	def create_window(self, private: bool = False) -> Nutter:
 		window = Nutter(private=private)
-		app.add_window(window)
+		self.add_window(window)
 		window.show_all()
 		window.present()
 		return window
