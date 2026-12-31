@@ -1,2 +1,5 @@
 # Python compiler
 nuitka[onefile]
+
+# python formatter
+ruff
