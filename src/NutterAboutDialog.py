@@ -22,7 +22,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
 class NutAbout:
-		def __init__(self, parent):
+		def __init__(self: NutAbout, parent: Gtk.Window) -> None:
 			self.dialog = Gtk.AboutDialog()
 			
 			self.dialog.set_transient_for(parent)
@@ -38,6 +38,6 @@ class NutAbout:
 			
 			self.dialog.set_logo_icon_name("nutter-browser")
 			
-		def show(self):
+		def show(self: NutAbout) -> None:
 				self.dialog.run()
 				self.dialog.destroy()
