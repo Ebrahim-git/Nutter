@@ -24,6 +24,17 @@ indent-width = 2
 [tool.ruff.format]
 indent-style = "space"
 
+[project.scripts]
+nutter = "nutter:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["src"]
+sources = ["src"]
+
 # these are tasks to run instead of scatered scripts
 # to run them use the command:
 # uv run poe <task>
