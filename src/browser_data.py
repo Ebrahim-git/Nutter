@@ -82,7 +82,7 @@ class BrowserData:
 
     self.db.commit()
 
-  def get_history(self, limit: int = 100) -> List[any]:
+  def get_history(self, limit: int = 100) -> list:
 
     return self.db.execute(
       """
@@ -116,7 +116,7 @@ class BrowserData:
 
     self.db.commit()
 
-  def get_bookmarks(self) -> List[any]:
+  def get_bookmarks(self) -> list:
 
     return self.db.execute(
       "SELECT id, url, title, folder FROM bookmarks"
