@@ -656,7 +656,18 @@ class Nutter(Gtk.Window):
 			label.set_max_width_chars(20)
 			label.set_ellipsize(Pango.EllipsizeMode.END)
 
-			button.add(label)
+			icon = Gtk.Image.new_from_icon_name(
+				"send-to-symbolic", Gtk.IconSize.MENU
+			)
+
+			box = Gtk.Box(
+				orientation=Gtk.Orientation.HORIZONTAL, spacing=5
+			)
+
+			box.pack_start(icon, False, False, 0)
+			box.pack_start(label, False, False, 0)
+
+			button.add(box)
 
 			self.bookmarks_bar.pack_start(button, False, False, 0)
 
