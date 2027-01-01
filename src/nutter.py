@@ -277,7 +277,6 @@ class Nutter(Gtk.Window):
 
 		history_menu = Gtk.Menu()
 		history_item = Gtk.MenuItem(label="History")
-		history_item.set_sensitive(not self.PrivateMode)
 		history_item.set_submenu(history_menu)
 
 		history_menu.connect("show", self.refresh_history_menu)
@@ -305,10 +304,7 @@ class Nutter(Gtk.Window):
 			self.menubar.append(item)
 
 		# USER DATA SAVING/MANAGEMENT???
-		self.context = WebKit2.WebContext.new_ephemeral()
-		self.PROFILE = (
-			Path.home() / ".NUTTER/profiles/default"
-		)
+		self.PROFILE = Path.home() / ".NUTTER/profiles/default"
 		self.DATA = self.PROFILE / "data"
 		self.CACHE = self.PROFILE / "cache"
 		self.HISTORY = self.PROFILE / "history.txt"
@@ -321,23 +317,28 @@ class Nutter(Gtk.Window):
 		self.DATA.mkdir(parents=True, exist_ok=True)
 		self.CACHE.mkdir(parents=True, exist_ok=True)
 
-		data_manager = WebKit2.WebsiteDataManager(
-			base_data_directory=str(self.DATA / "SITE_DAT"),
-			base_cache_directory=str(self.CACHE),
-		)
+		if self.PrivateMode:
+			self.context = WebKit2.WebContext.new_ephemeral()
+		else:
+			data_manager = WebKit2.WebsiteDataManager(
+				base_data_directory=str(self.DATA / "SITE_DAT"),
+				base_cache_directory=str(self.CACHE),
+			)
 
-		self.context = WebKit2.WebContext(
-			website_data_manager=data_manager
-		)
+			self.context = WebKit2.WebContext(
+				website_data_manager=data_manager
+			)
 
-		cookie_manager = data_manager.get_cookie_manager()
-		if not self.PrivateMode:
+			cookie_manager = data_manager.get_cookie_manager()
+
 			cookie_manager.set_persistent_storage(
 				str(self.DATA / "cookies.sqlite"),
 				WebKit2.CookiePersistentStorage.SQLITE,
 			)
 
-		self.data = BrowserData(self.PROFILE / "browser.db")
+		self.data = BrowserData(
+			self.PROFILE / "browser.db", self.PrivateMode
+		)
 
 		# ----- DOWNLOAD MANAGER -----
 
@@ -507,6 +508,9 @@ class Nutter(Gtk.Window):
 		self.current_view().load_uri("https://" + domain)
 
 	def add_history(self, url) -> None:
+		if self.PrivateMode:
+			return None
+
 		domain = urlsplit(url).hostname
 
 		if not domain:
@@ -671,6 +675,7 @@ class NutterApp(Gtk.Application):
 		window.show_all()
 		window.present()
 		return window
+
 
 class SearchTests(unittest.TestCase):
 	def test_exact_uri(self):
