@@ -259,6 +259,22 @@ class Nutter(Gtk.Window):
 			"activate", lambda item: self.webview.reload()
 		)
 
+		view_menu = Gtk.Menu()
+		view_item = Gtk.MenuItem(label="View")
+		view_item.set_submenu(view_menu)
+
+		ZoomIn = Gtk.MenuItem(label="Zoom In")
+		ZoomOut = Gtk.MenuItem(label="Zoom Out")
+
+		view_menu.append(ZoomIn)
+		view_menu.append(ZoomOut)
+
+		ZoomIn.connect("activate", lambda item: self.zoom_in())
+
+		ZoomOut.connect(
+			"activate", lambda item: self.zoom_out()
+		)
+
 		history_menu = Gtk.Menu()
 		history_item = Gtk.MenuItem(label="History")
 		history_item.set_sensitive(not self.PrivateMode)
@@ -282,6 +298,7 @@ class Nutter(Gtk.Window):
 		for item in (
 			file_item,
 			edit_item,
+			view_item,
 			history_item,
 			help_item,
 		):
@@ -471,8 +488,20 @@ class Nutter(Gtk.Window):
 			search
 		)
 
+	def zoom_in(self):
+		webview = self.current_view()
+		webview.set_zoom_level(
+			min(3.0, webview.get_zoom_level() + 0.1)
+		)
+
+	def zoom_out(self):
+		webview = self.current_view()
+		webview.set_zoom_level(
+			max(0.3, webview.get_zoom_level() - 0.1)
+		)
+
 	def navigate(self, entry) -> None:
-		uri = self.resolve_address(entry.get_text().strip())
+		uri = self.resolve_address(entry)
 		if uri:
 			self.webview.load_uri(uri)
 
@@ -644,7 +673,6 @@ class NutterApp(Gtk.Application):
 		window.show_all()
 		window.present()
 		return window
-
 
 class SearchTests(unittest.TestCase):
 	def test_exact_uri(self):
