@@ -53,6 +53,8 @@ from gi.repository import Gtk, WebKit2, Pango, Gio, Gdk
 from pathlib import Path
 from urllib.parse import quote_plus, urlsplit
 
+HomePage = "https://noai.duckduckgo.com/"
+SearchEngine = "https://noai.duckduckgo.com/?q="
 
 class Nutter(Gtk.Window):
 	def __init__(self, argurl=None, private=None) -> None:
@@ -366,7 +368,7 @@ class Nutter(Gtk.Window):
 
 		self.add(mainbar)
 		self.new_tab(
-			uri=argurl or "https://noai.duckduckgo.com"
+			uri=argurl or HomePage
 		)
 
 	# this defines some search stuff
@@ -374,7 +376,7 @@ class Nutter(Gtk.Window):
 	def new_tab(
 		self,
 		button=None,
-		uri: str = "https://noai.duckduckgo.com",
+		uri: str = HomePage,
 	) -> None:
 		webview = WebKit2.WebView(web_context=self.context)
 		webview.connect(
@@ -462,7 +464,7 @@ class Nutter(Gtk.Window):
 			return search
 
 		if any(char.isspace() for char in search):
-			return "https://noai.duckduckgo.com/?q=" + quote_plus(
+			return SearchEngine + quote_plus(
 				search
 			)
 
@@ -483,7 +485,7 @@ class Nutter(Gtk.Window):
 		if is_address:
 			return "https://" + search
 
-		return "https://noai.duckduckgo.com/?q=" + quote_plus(
+		return SearchEngine + quote_plus(
 			search
 		)
 
