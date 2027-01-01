@@ -25,8 +25,7 @@ import os
 import sqlite3
 import argparse
 import webbrowser
-
-print("Welcome to Nutter!")
+import unittest
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -647,7 +646,22 @@ class NutterApp(Gtk.Application):
 		return window
 
 
+class SearchTests(unittest.TestCase):
+	def test_exact_uri(self):
+		for i in (
+			"https://example.com/",
+			"http://example.net/",
+			"a://example.org/",
+		):
+			self.assertEqual(Nutter.resolve_address(i), i)
+
+	def test_url_escaping(self):
+		if "+" in Nutter.resolve_address("+"):
+			self.fail()
+
+
 def main() -> None:
+	print("Welcome to Nutter!")
 	app = NutterApp()
 	app.run(sys.argv)
 
