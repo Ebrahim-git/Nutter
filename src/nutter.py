@@ -397,7 +397,8 @@ class Nutter(Gtk.Window):
 			orientation=Gtk.Orientation.HORIZONTAL, spacing=0
 		)
 		title = Gtk.Label(label="New tab")
-		title.set_width_chars(23)
+		title.set_width_chars(-1)
+		title.set_width_chars(25)
 		title.set_ellipsize(Pango.EllipsizeMode.END)
 		close = Gtk.Button()
 		close.set_image(
@@ -651,8 +652,8 @@ class Nutter(Gtk.Window):
 
 			label = Gtk.Label(label=title or url)
 			label.set_xalign(0.0)
-			label.set_width_chars(17)
-			label.set_max_width_chars(17)
+			label.set_width_chars(-1)
+			label.set_max_width_chars(20)
 			label.set_ellipsize(Pango.EllipsizeMode.END)
 
 			button.add(label)
