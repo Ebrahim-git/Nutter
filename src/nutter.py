@@ -435,7 +435,8 @@ class Nutter(Gtk.Window):
 		if webview == self.current_view():
 			self.progbar.set_visible(webview.is_loading())
 
-	def resolve_address(self, entry) -> str | None:
+	@staticmethod
+	def resolve_address(entry) -> str | None:
 		search = entry.get_text().strip()
 		if not search:
 			return None
@@ -571,8 +572,9 @@ class Nutter(Gtk.Window):
 
 		self.refresh_history_menu(self.history_menu)
 
+	@staticmethod
 	def on_decide_policy(
-		self, webview, decision, decision_type
+		webview, decision, decision_type
 	) -> bool | None:
 		if decision_type == WebKit2.PolicyDecisionType.RESPONSE:
 			if not decision.is_mime_type_supported():
