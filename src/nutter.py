@@ -29,7 +29,7 @@ import webbrowser
 print("Welcome to Nutter!")
 
 
-def parse_arguments() -> argparse.ArgumentParser:
+def parse_arguments() -> argparse.Namespace:
 	parser = argparse.ArgumentParser()
 	parser.add_argument(
 		"argurl", help="Opens a URL at startup", nargs="?"
@@ -573,7 +573,7 @@ class Nutter(Gtk.Window):
 
 	def on_decide_policy(
 		self, webview, decision, decision_type
-	) -> bool:
+	) -> bool | None:
 		if decision_type == WebKit2.PolicyDecisionType.RESPONSE:
 			if not decision.is_mime_type_supported():
 				decision.download()
