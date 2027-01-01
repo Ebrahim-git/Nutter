@@ -305,41 +305,39 @@ class Nutter(Gtk.Window):
 			self.menubar.append(item)
 
 		# USER DATA SAVING/MANAGEMENT???
-		if self.PrivateMode:
-			self.context = WebKit2.WebContext.new_ephemeral()
-		else:
-			self.PROFILE = (
-				Path.home() / ".NUTTER/profiles/default"
-			)
-			self.DATA = self.PROFILE / "data"
-			self.CACHE = self.PROFILE / "cache"
-			self.HISTORY = self.PROFILE / "history.txt"
+		self.context = WebKit2.WebContext.new_ephemeral()
+		self.PROFILE = (
+			Path.home() / ".NUTTER/profiles/default"
+		)
+		self.DATA = self.PROFILE / "data"
+		self.CACHE = self.PROFILE / "cache"
+		self.HISTORY = self.PROFILE / "history.txt"
 
-			self.PROFILE.mkdir(
-				mode=0o700, parents=True, exist_ok=True
-			)
-			self.PROFILE.chmod(0o700)
+		self.PROFILE.mkdir(
+			mode=0o700, parents=True, exist_ok=True
+		)
+		self.PROFILE.chmod(0o700)
 
-			self.DATA.mkdir(parents=True, exist_ok=True)
-			self.CACHE.mkdir(parents=True, exist_ok=True)
+		self.DATA.mkdir(parents=True, exist_ok=True)
+		self.CACHE.mkdir(parents=True, exist_ok=True)
 
-			data_manager = WebKit2.WebsiteDataManager(
-				base_data_directory=str(self.DATA / "SITE_DAT"),
-				base_cache_directory=str(self.CACHE),
-			)
+		data_manager = WebKit2.WebsiteDataManager(
+			base_data_directory=str(self.DATA / "SITE_DAT"),
+			base_cache_directory=str(self.CACHE),
+		)
 
-			self.context = WebKit2.WebContext(
-				website_data_manager=data_manager
-			)
+		self.context = WebKit2.WebContext(
+			website_data_manager=data_manager
+		)
 
-			cookie_manager = data_manager.get_cookie_manager()
-
+		cookie_manager = data_manager.get_cookie_manager()
+		if not self.PrivateMode:
 			cookie_manager.set_persistent_storage(
 				str(self.DATA / "cookies.sqlite"),
 				WebKit2.CookiePersistentStorage.SQLITE,
 			)
 
-			self.data = BrowserData(self.PROFILE / "browser.db")
+		self.data = BrowserData(self.PROFILE / "browser.db")
 
 		# ----- DOWNLOAD MANAGER -----
 
@@ -501,7 +499,7 @@ class Nutter(Gtk.Window):
 		)
 
 	def navigate(self, entry) -> None:
-		uri = self.resolve_address(entry)
+		uri = self.resolve_address(entry.get_text().strip())
 		if uri:
 			self.webview.load_uri(uri)
 
