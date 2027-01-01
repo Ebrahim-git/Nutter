@@ -436,8 +436,7 @@ class Nutter(Gtk.Window):
 			self.progbar.set_visible(webview.is_loading())
 
 	@staticmethod
-	def resolve_address(entry) -> str | None:
-		search = entry.get_text().strip()
+	def resolve_address(search: str) -> str | None:
 		if not search:
 			return None
 
@@ -474,7 +473,7 @@ class Nutter(Gtk.Window):
 		)
 
 	def navigate(self, entry) -> None:
-		uri = self.resolve_address(entry)
+		uri = self.resolve_address(entry.get_text().strip())
 		if uri:
 			self.webview.load_uri(uri)
 
