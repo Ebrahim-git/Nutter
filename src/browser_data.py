@@ -22,19 +22,19 @@ import time
 
 
 class BrowserData:
-  def __init__(self, database_path: str) -> None:
+	def __init__(self, database_path: str) -> None:
 
-    Path(database_path).parent.mkdir(
-      parents=True, exist_ok=True
-    )
+		Path(database_path).parent.mkdir(
+			parents=True, exist_ok=True
+		)
 
-    self.db = sqlite3.connect(database_path)
+		self.db = sqlite3.connect(database_path)
 
-    self.db.execute("PRAGMA journal_mode=WAL")
-    self.db.execute("PRAGMA foreign_keys=ON")
-    self.db.execute("PRAGMA busy_timeout=5000")
+		self.db.execute("PRAGMA journal_mode=WAL")
+		self.db.execute("PRAGMA foreign_keys=ON")
+		self.db.execute("PRAGMA busy_timeout=5000")
 
-    self.db.executescript("""
+		self.db.executescript("""
             CREATE TABLE IF NOT EXISTS history (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 url TEXT NOT NULL,
@@ -64,98 +64,98 @@ class BrowserData:
             );
         """)
 
-    self.db.commit()
+		self.db.commit()
 
-  # HISTORY
+	# HISTORY
 
-  def add_history(
-    self, url: str, title: str | None = None
-  ) -> None:
+	def add_history(
+		self, url: str, title: str | None = None
+	) -> None:
 
-    self.db.execute(
-      """
+		self.db.execute(
+			"""
             INSERT INTO history (url, title, visited_at)
             VALUES (?, ?, ?)
             """,
-      (url, title, int(time.time())),
-    )
+			(url, title, int(time.time())),
+		)
 
-    self.db.commit()
+		self.db.commit()
 
-  def get_history(self, limit: int = 100) -> list:
+	def get_history(self, limit: int = 100) -> list:
 
-    return self.db.execute(
-      """
+		return self.db.execute(
+			"""
             SELECT url, title, visited_at
             FROM history
             ORDER BY visited_at DESC
             LIMIT ?
             """,
-      (limit,),
-    ).fetchall()
+			(limit,),
+		).fetchall()
 
-  def clear_history(self) -> None:
+	def clear_history(self) -> None:
 
-    self.db.execute("DELETE FROM history")
-    self.db.commit()
+		self.db.execute("DELETE FROM history")
+		self.db.commit()
 
-  # BOOKMARKS
+	# BOOKMARKS
 
-  def add_bookmark(
-    self, url: str, title: str | None = None
-  ) -> None:
+	def add_bookmark(
+		self, url: str, title: str | None = None
+	) -> None:
 
-    self.db.execute(
-      """
+		self.db.execute(
+			"""
             INSERT INTO bookmarks (url, title)
             VALUES (?, ?)
             ON CONFLICT(url) DO UPDATE SET title=excluded.title
             """,
-      (url, title),
-    )
+			(url, title),
+		)
 
-    self.db.commit()
+		self.db.commit()
 
-  def get_bookmarks(self) -> list:
+	def get_bookmarks(self) -> list:
 
-    return self.db.execute(
-      "SELECT id, url, title, folder FROM bookmarks"
-    ).fetchall()
+		return self.db.execute(
+			"SELECT id, url, title, folder FROM bookmarks"
+		).fetchall()
 
-  def remove_bookmark(self, bookmark_id) -> None:
+	def remove_bookmark(self, bookmark_id) -> None:
 
-    self.db.execute(
-      "DELETE FROM bookmarks WHERE id=?", (bookmark_id,)
-    )
+		self.db.execute(
+			"DELETE FROM bookmarks WHERE id=?", (bookmark_id,)
+		)
 
-    self.db.commit()
+		self.db.commit()
 
-  # PREFERENCES
+	# PREFERENCES
 
-  def set_preference(self, key: str, value: str) -> None:
+	def set_preference(self, key: str, value: str) -> None:
 
-    self.db.execute(
-      """
+		self.db.execute(
+			"""
             INSERT INTO preferences (key, value)
             VALUES (?, ?)
             ON CONFLICT(key) DO UPDATE SET value=excluded.value
             """,
-      (key, str(value)),
-    )
+			(key, str(value)),
+		)
 
-    self.db.commit()
+		self.db.commit()
 
-  def get_preference(
-    self, key: str, default: str | None = None
-  ) -> str | None:
+	def get_preference(
+		self, key: str, default: str | None = None
+	) -> str | None:
 
-    result = self.db.execute(
-      "SELECT value FROM preferences WHERE key=?", (key,)
-    ).fetchone()
+		result = self.db.execute(
+			"SELECT value FROM preferences WHERE key=?", (key,)
+		).fetchone()
 
-    return result[0] if result else default
+		return result[0] if result else default
 
-  # CLEANUP
+	# CLEANUP
 
-  def close(self) -> None:
-    self.db.close()
+	def close(self) -> None:
+		self.db.close()
