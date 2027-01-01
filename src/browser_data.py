@@ -22,8 +22,10 @@ import time
 
 
 class BrowserData:
-	def __init__(self, database_path: str | Path) -> None:
-
+	def __init__(
+		self, database_path: str | Path, private_mode: bool
+	) -> None:
+		self.private_mode = private_mode
 		Path(database_path).parent.mkdir(
 			parents=True, exist_ok=True
 		)
@@ -69,8 +71,13 @@ class BrowserData:
 	# HISTORY
 
 	def add_history(
-		self, url: str, title: str | None = None
+		self,
+		url: str,
+		title: str | None = None,
+		ignore_private_mode: bool = False,
 	) -> None:
+		if self.private_mode and not ignore_private_mode:
+			return None
 
 		self.db.execute(
 			"""
