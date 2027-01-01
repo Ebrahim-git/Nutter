@@ -43,6 +43,7 @@ format = "ruff format src"
 format-check = "ruff format --check src"
 doctor = '''python -c "import gi; gi.require_version('Gtk', '3.0'); gi.require_version('WebKit2', '4.1'); from gi.repository import Gtk, WebKit2; print('Ok!')"'''
 install = "meson install -C build"
+uninstall = "sudo .venv/bin/ninja -C build uninstall"
 
 [tool.poe.tasks.build]
 sequence = [{ cmd = "meson setup build" }, { cmd = "meson compile -C build" }]
