@@ -22,7 +22,7 @@ import time
 
 
 class BrowserData:
-	def __init__(self, database_path: str) -> None:
+	def __init__(self, database_path: str | Path) -> None:
 
 		Path(database_path).parent.mkdir(
 			parents=True, exist_ok=True

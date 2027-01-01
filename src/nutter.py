@@ -25,11 +25,10 @@ import os
 import sqlite3
 import argparse
 import webbrowser
+import unittest
 
-print("Welcome to Nutter!")
 
-
-def parse_arguments() -> argparse.ArgumentParser:
+def parse_arguments() -> argparse.Namespace:
 	parser = argparse.ArgumentParser()
 	parser.add_argument(
 		"argurl", help="Opens a URL at startup", nargs="?"
@@ -452,8 +451,8 @@ class Nutter(Gtk.Window):
 		if webview == self.current_view():
 			self.progbar.set_visible(webview.is_loading())
 
-	def resolve_address(self, entry) -> str | None:
-		search = entry.get_text().strip()
+	@staticmethod
+	def resolve_address(search: str) -> str | None:
 		if not search:
 			return None
 
@@ -600,9 +599,10 @@ class Nutter(Gtk.Window):
 
 		self.refresh_history_menu(self.history_menu)
 
+	@staticmethod
 	def on_decide_policy(
-		self, webview, decision, decision_type
-	) -> bool:
+		webview, decision, decision_type
+	) -> bool | None:
 		if decision_type == WebKit2.PolicyDecisionType.RESPONSE:
 			if not decision.is_mime_type_supported():
 				decision.download()
@@ -674,8 +674,22 @@ class NutterApp(Gtk.Application):
 		window.present()
 		return window
 
+class SearchTests(unittest.TestCase):
+	def test_exact_uri(self):
+		for i in (
+			"https://example.com/",
+			"http://example.net/",
+			"a://example.org/",
+		):
+			self.assertEqual(Nutter.resolve_address(i), i)
+
+	def test_url_escaping(self):
+		if "+" in Nutter.resolve_address("+"):
+			self.fail()
+
 
 def main() -> None:
+	print("Welcome to Nutter!")
 	app = NutterApp()
 	app.run(sys.argv)
 
