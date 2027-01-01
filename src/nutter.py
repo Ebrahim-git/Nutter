@@ -638,7 +638,7 @@ class Nutter(Gtk.Window):
 			title,
 			folder,
 		) in self.data.get_bookmarks():
-			button = Gtk.Button(label=title or url)
+			button = Gtk.Button()
 			button.set_relief(Gtk.ReliefStyle.NONE)
 			button.set_tooltip_text(url)
 
@@ -648,6 +648,14 @@ class Nutter(Gtk.Window):
 				self.bookmark_context_menu,
 				bookmarks_id,
 			)
+
+			label = Gtk.Label(label=title or url)
+			label.set_xalign(0.0)
+			label.set_width_chars(17)
+			label.set_max_width_chars(17)
+			label.set_ellipsize(Pango.EllipsizeMode.END)
+
+			button.add(label)
 
 			self.bookmarks_bar.pack_start(button, False, False, 0)
 
@@ -690,7 +698,7 @@ class Nutter(Gtk.Window):
 		dialog = Gtk.Dialog(
 			title="Change Bookmark Label",
 			transient_for=self,
-			flags=Gtk.DialogFlags.MODAL,
+			modal=True,
 		)
 
 		dialog.add_buttons(
