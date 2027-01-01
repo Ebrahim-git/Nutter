@@ -22,7 +22,7 @@ line-length = 60
 indent-width = 2
 
 [tool.ruff.format]
-indent-style = "space"
+indent-style = "tab"
 
 [project.scripts]
 nutter = "nutter:main"
