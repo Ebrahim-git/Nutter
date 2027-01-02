@@ -53,6 +53,9 @@ from gi.repository import Gtk, WebKit2, Pango, Gio, Gdk
 from pathlib import Path
 from urllib.parse import quote_plus, urlsplit
 
+HomePage = "https://noai.duckduckgo.com/"
+SearchEngine = "https://noai.duckduckgo.com/?q="
+
 
 class Nutter(Gtk.Window):
 	def __init__(self, argurl=None, private=None) -> None:
@@ -229,12 +232,14 @@ class Nutter(Gtk.Window):
 		Cut = Gtk.MenuItem(label="Cut")
 		Copy = Gtk.MenuItem(label="Copy")
 		Paste = Gtk.MenuItem(label="Paste")
+		AddBookmark = Gtk.MenuItem(label="Add As Bookmark")
 		Reload = Gtk.MenuItem(label="Reload Page")
 
 		edit_menu.append(Cut)
 		edit_menu.append(Copy)
 		edit_menu.append(Paste)
 		edit_menu.append(Gtk.SeparatorMenuItem())
+		edit_menu.append(AddBookmark)
 		edit_menu.append(Reload)
 
 		Cut.connect(
@@ -255,6 +260,7 @@ class Nutter(Gtk.Window):
 				"Copy"
 			),
 		)
+		AddBookmark.connect("activate", self.add_as_bookmark)
 		Reload.connect(
 			"activate", lambda item: self.webview.reload()
 		)
@@ -350,6 +356,8 @@ class Nutter(Gtk.Window):
 
 		# toolbar & mainbar pack stuff
 
+		self.create_bookmarks_bar()
+
 		toolbar.pack_start(self.newtab, False, False, 0)
 		toolbar.pack_start(
 			self.download_button, False, False, 0
@@ -361,20 +369,19 @@ class Nutter(Gtk.Window):
 
 		mainbar.pack_start(self.menubar, False, False, 0)
 		mainbar.pack_start(toolbar, False, False, 0)
+		mainbar.pack_start(self.bookmarks_bar, False, False, 0)
 		mainbar.pack_start(self.progbar, False, True, 0)
 		mainbar.pack_start(self.notebook, True, True, 0)
 
 		self.add(mainbar)
-		self.new_tab(
-			uri=argurl or "https://noai.duckduckgo.com"
-		)
+		self.new_tab(uri=argurl or HomePage)
 
 	# this defines some search stuff
 
 	def new_tab(
 		self,
 		button=None,
-		uri: str = "https://noai.duckduckgo.com",
+		uri: str = HomePage,
 	) -> None:
 		webview = WebKit2.WebView(web_context=self.context)
 		webview.connect(
@@ -390,7 +397,8 @@ class Nutter(Gtk.Window):
 			orientation=Gtk.Orientation.HORIZONTAL, spacing=0
 		)
 		title = Gtk.Label(label="New tab")
-		title.set_width_chars(23)
+		title.set_width_chars(-1)
+		title.set_width_chars(25)
 		title.set_ellipsize(Pango.EllipsizeMode.END)
 		close = Gtk.Button()
 		close.set_image(
@@ -462,9 +470,7 @@ class Nutter(Gtk.Window):
 			return search
 
 		if any(char.isspace() for char in search):
-			return "https://noai.duckduckgo.com/?q=" + quote_plus(
-				search
-			)
+			return SearchEngine + quote_plus(search)
 
 		candidate = (
 			search.split("/")[0].split("?")[0].split("#")[0]
@@ -483,9 +489,7 @@ class Nutter(Gtk.Window):
 		if is_address:
 			return "https://" + search
 
-		return "https://noai.duckduckgo.com/?q=" + quote_plus(
-			search
-		)
+		return SearchEngine + quote_plus(search)
 
 	def zoom_in(self):
 		webview = self.current_view()
@@ -617,6 +621,130 @@ class Nutter(Gtk.Window):
 		if webview:
 			webview.reload()
 		print("[Nutter] Refreshing Current Page...")
+
+	# this part is used for managing bookmarks.
+	def create_bookmarks_bar(self):
+		self.bookmarks_bar = Gtk.Box(
+			orientation=Gtk.Orientation.HORIZONTAL, spacing=4
+		)
+		self.refresh_bookmarks_bar()
+
+	def refresh_bookmarks_bar(self):
+		for child in self.bookmarks_bar.get_children():
+			self.bookmarks_bar.remove(child)
+
+		for (
+			bookmarks_id,
+			url,
+			title,
+			folder,
+		) in self.data.get_bookmarks():
+			button = Gtk.Button()
+			button.set_relief(Gtk.ReliefStyle.NONE)
+			button.set_tooltip_text(url)
+
+			button.connect("clicked", self.open_bookmark, url)
+			button.connect(
+				"button-press-event",
+				self.bookmark_context_menu,
+				bookmarks_id,
+			)
+
+			label = Gtk.Label(label=title or url)
+			label.set_xalign(0.0)
+			label.set_width_chars(-1)
+			label.set_max_width_chars(20)
+			label.set_ellipsize(Pango.EllipsizeMode.END)
+
+			icon = Gtk.Image.new_from_icon_name(
+				"send-to-symbolic", Gtk.IconSize.MENU
+			)
+
+			box = Gtk.Box(
+				orientation=Gtk.Orientation.HORIZONTAL, spacing=5
+			)
+
+			box.pack_start(icon, False, False, 0)
+			box.pack_start(label, False, False, 0)
+
+			button.add(box)
+
+			self.bookmarks_bar.pack_start(button, False, False, 0)
+
+		self.bookmarks_bar.show_all()
+
+	def open_bookmark(self, button, url):
+		self.new_tab(uri=url)
+
+	def bookmark_context_menu(
+		self, button, event, bookmark_id
+	):
+		if event.button == 3:
+			menu = Gtk.Menu()
+
+			delete = Gtk.MenuItem(label="Delete Bookmark")
+			rename = Gtk.MenuItem(label="Change Label")
+
+			delete.connect(
+				"activate", self.delete_bookmark, bookmark_id
+			)
+
+			rename.connect(
+				"activate", self.rename_bookmark, bookmark_id
+			)
+
+			menu.append(rename)
+			menu.append(delete)
+			menu.show_all()
+			menu.popup_at_pointer(event)
+
+			return True
+
+		return False
+
+	def delete_bookmark(self, item, bookmark_id):
+		self.data.remove_bookmark(bookmark_id)
+		self.refresh_bookmarks_bar()
+
+	def rename_bookmark(self, item, bookmark_id):
+		dialog = Gtk.Dialog(
+			title="Change Bookmark Label",
+			transient_for=self,
+			modal=True,
+		)
+
+		dialog.add_buttons(
+			"Cancel",
+			Gtk.ResponseType.CANCEL,
+			"Save",
+			Gtk.ResponseType.ACCEPT,
+		)
+
+		entry = Gtk.Entry()
+		dialog.get_content_area().pack_start(
+			entry, True, True, 8
+		)
+
+		dialog.show_all()
+
+		if dialog.run() == Gtk.ResponseType.ACCEPT:
+			title = entry.get_text().strip()
+
+			if title:
+				self.data.change_bookmark_label(bookmark_id, title)
+				self.refresh_bookmarks_bar()
+
+		dialog.destroy()
+
+	def add_as_bookmark(self, item):
+		webview = self.current_view()
+
+		url = webview.get_uri()
+		title = webview.get_title()
+
+		if url:
+			self.data.add_bookmark(url, title)
+			self.refresh_bookmarks_bar()
 
 
 # NutterApp CLASS

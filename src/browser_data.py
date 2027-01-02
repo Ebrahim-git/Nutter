@@ -137,6 +137,13 @@ class BrowserData:
 
 		self.db.commit()
 
+	def change_bookmark_label(self, bookmark_id, title):
+		self.db.execute(
+			"UPDATE bookmarks SET title=? WHERE id=?",
+			(title, bookmark_id),
+		)
+		self.db.commit()
+
 	# PREFERENCES
 
 	def set_preference(self, key: str, value: str) -> None:
